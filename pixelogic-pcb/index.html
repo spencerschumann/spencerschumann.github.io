@@ -21,7 +21,8 @@
     <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
     <link rel="icon" type="image/png" sizes="64x64" href="favicon-64.png">
 
-    <link rel="stylesheet" href="pixelogic-pcb.css">
+  <script type="module" crossorigin src="./assets/index-Cf_usaQ7.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-C4dWSWCB.css">
 </head>
 
 <body>
@@ -42,10 +43,9 @@
             </div>
 
             <div class="bar-group zoom-group">
-                <button id="zoomOutBtn" class="icon-btn" title="Zoom out (-)">&minus;</button>
-                <span id="zoomValue" class="zoom-value"
-                    title="Scroll or arrow keys pan; Ctrl+scroll (or pinch) zooms at the cursor; middle-drag also pans">100%</span>
-                <button id="zoomInBtn" class="icon-btn" title="Zoom in (+)">+</button>
+                <button id="zoomOutBtn" class="icon-btn" title="Zoom out (&minus;, or Ctrl+scroll)">&minus;</button>
+                <button id="fitBtn" class="icon-btn wide-btn" title="Fit the board to the window (F). Scroll or arrow keys pan">Fit</button>
+                <button id="zoomInBtn" class="icon-btn" title="Zoom in (+, or Ctrl+scroll)">+</button>
             </div>
 
             <button id="menuBtn" class="icon-btn" title="More" aria-haspopup="menu"
@@ -254,15 +254,18 @@
                             title="Run this level's test vectors against your circuit">Verify</button>
                         <button id="levelsBtn" class="tool-btn" title="Back to the level list">Levels</button>
                     </div>
-                    <!-- Collapsing hides the brief (and the hint); the status
-                         line stays. -->
+                    <!-- Collapsing hides the brief; the status line stays. -->
                     <span id="levelBrief" class="level-brief"></span>
                     <!-- One line of "what now": the next tutorial step, or how
                          the last Verify went. A fixed height, so neither can
                          move the board. -->
                     <div id="levelStatus" class="status-line" aria-live="polite"></div>
-                    <div id="levelHint" class="level-hint"></div>
                 </div>
+
+                <!-- The hint, on asking: over the board above the level bar,
+                     as the truth table is, so opening it never moves the
+                     board. -->
+                <div id="levelHint" class="level-hint" role="note"></div>
 
                 <!-- The full truth table, on demand. It floats over the board
                      instead of growing the level bar. -->
@@ -308,30 +311,23 @@
             <span id="intervalValue" class="menu-hint"></span>
         </div>
         <div class="menu-sep"></div>
-        <button id="fitBtn" class="menu-item" role="menuitem">Fit to window<span class="menu-hint">F</span></button>
         <button id="gridToggleBtn" class="menu-item" role="menuitem" aria-pressed="true"
             title="Remembered separately for build vs. Interact">Grid lines<span class="menu-hint">G</span></button>
         <button id="pinLabelsBtn" class="menu-item" role="menuitem" aria-pressed="false"
-            title="Print SEL, COM, NO and NC on every mux. On by default only in the mux tutorial">Pin labels<span
-                class="menu-hint">on muxes</span></button>
+            title="Print SEL, COM, NO and NC on every mux. On by default only in the mux tutorial">Mux pin labels</button>
         <div class="menu-sep"></div>
-        <button id="campaignBtn" class="menu-item" role="menuitem">Campaign&hellip;<span class="menu-hint">levels</span></button>
-        <button id="sandboxToggleBtn" class="menu-item" role="menuitem">Sandbox<span class="menu-hint">free
-                board</span></button>
-        <button id="componentsBtn" class="menu-item" role="menuitem">Parts&hellip;<span class="menu-hint">9</span></button>
+        <!-- One switch between the two boards: "Sandbox" from a level,
+             "Campaign" from the sandbox (ui/campaign.ts). The level list is
+             the level bar's Levels; the parts shelf is the Parts tool. -->
+        <button id="sandboxToggleBtn" class="menu-item" role="menuitem">Sandbox</button>
         <div class="menu-sep"></div>
-        <button id="exportBtn" class="menu-item" role="menuitem">Export circuit<span class="menu-hint">to
-                clipboard</span></button>
-        <button id="importBtn" class="menu-item" role="menuitem">Import circuit<span class="menu-hint">from
-                text</span></button>
-        <button id="backupBtn" class="menu-item" role="menuitem">Back up everything<span class="menu-hint">to a
-                file</span></button>
-        <button id="restoreBtn" class="menu-item" role="menuitem">Restore a backup<span class="menu-hint">from a
-                file</span></button>
+        <button id="exportBtn" class="menu-item" role="menuitem" title="Copies this board to the clipboard as text">Export circuit</button>
+        <button id="importBtn" class="menu-item" role="menuitem">Import circuit&hellip;</button>
+        <button id="backupBtn" class="menu-item" role="menuitem" title="Progress, every level, your parts and the sandbox, in one file">Back up to file</button>
+        <button id="restoreBtn" class="menu-item" role="menuitem">Restore backup&hellip;</button>
         <input id="restoreFile" type="file" accept=".json,application/json" hidden>
         <div class="menu-sep"></div>
-        <button id="resetChargesBtn" class="menu-item" role="menuitem">Reset charges<span class="menu-hint">keep
-                layout</span></button>
+        <button id="resetChargesBtn" class="menu-item" role="menuitem" title="Every wire back to rest; the circuit stays">Reset charges</button>
         <button id="clearBtn" class="menu-item danger" role="menuitem">Clear grid<span
                 class="menu-hint">Del</span></button>
         <div class="menu-sep"></div>
@@ -345,15 +341,6 @@
             <span>Parts</span>
             <button id="componentsCloseBtn" class="icon-btn" title="Close">&times;</button>
         </div>
-        <p class="panel-intro">
-            A part is a whole circuit under a lid, its terminals named. <b>Place</b> one and wire its
-            terminals like anything else; double-click it to look inside. To <b>make</b> one, build the
-            circuit and select round it: Make part&hellip; does the rest &mdash; or <b>New part&hellip;</b> to build
-            one on a bench of its own. To <b>change</b> one, <b>Edit</b> it here: it goes on the bench, a pad
-            wired to each pin to try it with, and Save part puts it back on the shelf. Or Decap it where it
-            is (select it with Rearrange), rework it, select round it, and Make part&hellip; saves it back.
-            A level&rsquo;s part must still pass its level.
-        </p>
         <div id="componentsList" class="components-list"></div>
         <div id="componentsEmpty" class="components-empty"></div>
         <div class="modal-panel-footer">
@@ -368,10 +355,6 @@
             <span>Campaign</span>
             <button id="levelsCloseBtn" class="icon-btn" title="Close">&times;</button>
         </div>
-        <p class="panel-intro">
-            One part builds everything: a mux, wired as a relay. Start with a single inverter and work up
-            &mdash; each level you solve becomes a part you can put down whole in the next.
-        </p>
         <div id="levelsList" class="levels-list"></div>
         <div class="modal-panel-footer">
             <button id="sandboxBtn" class="tool-btn">Open the sandbox</button>
@@ -393,17 +376,7 @@
         </div>
     </dialog>
 
-    <!-- The model is ES modules (model/index.js imports the rest), so every
-         script here is loaded as a module: modules run in document order,
-         after parsing, and the view, game and UI need the model first. -->
-    <script type="module" src="model/index.js"></script>
-    <script type="module" src="storage.js"></script>
-    <script type="module" src="view.js"></script>
-    <script type="module" src="levels.js"></script>
-    <script type="module" src="game.js"></script>
-    <script type="module" src="timing.js"></script>
-    <script type="module" src="ui/main.js"></script>
-    <script type="module" src="pwa.js"></script>
+    <!-- A module, so it runs once the page is parsed; it imports the rest. -->
 </body>
 
 </html>

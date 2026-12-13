@@ -7,93 +7,45 @@
 // is refreshed from each successful network response, so an offline visit
 // serves whatever the last online visit fetched, not a frozen snapshot.
 //
-// The versioned cache name lets `activate` purge everything from older
-// versions. Bump CACHE_VERSION whenever you want to guarantee a clean sweep
-// of old cached assets (network-first already keeps content fresh online, so
-// this is mostly housekeeping).
-//
-// BUILD is stamped by scripts/publish.sh with the commit being published, and
-// exists purely so this file is byte-different on every publish. A browser
-// decides there is an update by byte-comparing sw.js, so a worker that never
-// changes means `updatefound` never fires and the app's "New version
-// available" toast (see pwa.js) can never appear — which is exactly what
-// happened while the app itself changed underneath an unchanged worker. Do
-// not remove it because it looks unused.
+// The build (vite.config.ts) fills in the version and the list of files to
+// keep. Each release gets its own cache, and `activate` purges those of older
+// ones, and only those: other apps on this origin keep caches of their own.
 
-const CACHE_VERSION = 'v55';
-const BUILD = 'f2f60c6';
-const CACHE_NAME = `pixelogic-pcb-${CACHE_VERSION}-${BUILD}`;
-
-const ASSETS = [
-    './',
-    './index.html',
-    './pixelogic-pcb.css',
-    './model/arrays.js',
-    './model/blocks.js',
-    './model/board.js',
-    './model/cells.js',
-    './model/clips.js',
-    './model/edit.js',
-    './model/fit.js',
-    './model/index.js',
-    './model/io.js',
-    './model/nets.js',
-    './model/rearrange.js',
-    './model/regions.js',
-    './model/route.js',
-    './model/netlist.js',
-    './model/shape.js',
-    './model/sim.js',
-    './storage.js',
-    './view.js',
-    './levels.js',
-    './game.js',
-    './timing.js',
-    './verify-worker.js',
-    './worker-env.js',
-    './ui/arrange.js',
-    './ui/arrayedit.js',
-    './ui/ask.js',
-    './ui/bench.js',
-    './ui/campaign.js',
-    './ui/canvas.js',
-    './ui/clipboard.js',
-    './ui/history.js',
-    './ui/loop.js',
-    './ui/main.js',
-    './ui/makepart.js',
-    './ui/page.js',
-    './ui/scope.js',
-    './ui/steps.js',
-    './ui/paint.js',
-    './ui/parts.js',
-    './ui/prefs.js',
-    './ui/stamp.js',
-    './ui/toolbar.js',
-    './ui/tools.js',
-    './ui/verdict.js',
-    './pwa.js',
-    './manifest.webmanifest',
-    './icon-192.png',
-    './icon-512.png',
-    './icon-maskable-512.png',
-    './favicon-32.png',
-    './favicon-64.png',
+const VERSION = 'd9e52a80548f';
+const PRECACHE = [
+    "./",
+    "./assets/index-C4dWSWCB.css",
+    "./assets/index-Cf_usaQ7.js",
+    "./assets/verify-worker-CFXzvDRN.js",
+    "./favicon-32.png",
+    "./favicon-64.png",
+    "./icon-192.png",
+    "./icon-512.png",
+    "./icon-maskable-512.png",
+    "./index.html",
+    "./manifest.webmanifest"
 ];
+const CACHE_PREFIX = 'pixelogic-pcb-';
+const CACHE_NAME = `${CACHE_PREFIX}${VERSION}`;
+
+// A server's Vary must not hide a file from offline: one kept without an Origin
+// header is the same file to a <script crossorigin> that asks with one.
+const held = (req) => caches.match(req, { ignoreVary: true });
 
 self.addEventListener('install', (event) => {
     // Precache the shell so the very first offline load works, but don't
     // skipWaiting automatically — the page decides when to activate an update
-    // (see pwa.js) so it never swaps out mid-edit without warning.
+    // (see pwa.ts) so it never swaps out mid-edit without warning.
     event.waitUntil(
-        caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)).catch(() => { })
+        caches.open(CACHE_NAME).then((cache) => cache.addAll(PRECACHE)).catch(() => { })
     );
 });
 
 self.addEventListener('activate', (event) => {
     event.waitUntil((async () => {
         const keys = await caches.keys();
-        await Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)));
+        const old = keys.filter((k) => k.startsWith(CACHE_PREFIX) && k !== CACHE_NAME);
+        await Promise.all(old.map((k) => caches.delete(k)));
         await self.clients.claim();
     })());
 });
@@ -120,13 +72,16 @@ self.addEventListener('fetch', (event) => {
             if (fresh && fresh.status === 200 && fresh.type === 'basic') {
                 const cache = await caches.open(CACHE_NAME);
                 cache.put(req, fresh.clone());
+                return fresh;
             }
-            return fresh;
+            // A page left open across a release can still ask for its own
+            // hashed files, which that release took away from the site.
+            return (await held(req)) || fresh;
         } catch (err) {
-            const cached = await caches.match(req);
+            const cached = await held(req);
             if (cached) return cached;
             if (req.mode === 'navigate') {
-                const shell = await caches.match('./index.html');
+                const shell = await held('./index.html');
                 if (shell) return shell;
             }
             throw err;
