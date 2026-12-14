@@ -21,8 +21,8 @@
     <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
     <link rel="icon" type="image/png" sizes="64x64" href="favicon-64.png">
 
-  <script type="module" crossorigin src="./assets/index-Cf_usaQ7.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-C4dWSWCB.css">
+  <script type="module" crossorigin src="./assets/index-CQ_3bk1J.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-CVW1bQMw.css">
 </head>
 
 <body>
@@ -315,6 +315,8 @@
             title="Remembered separately for build vs. Interact">Grid lines<span class="menu-hint">G</span></button>
         <button id="pinLabelsBtn" class="menu-item" role="menuitem" aria-pressed="false"
             title="Print SEL, COM, NO and NC on every mux. On by default only in the mux tutorial">Mux pin labels</button>
+        <button id="soundBtn" class="menu-item" role="menuitem" aria-pressed="true"
+            title="A relay clicks when a solved circuit becomes a part">Sound</button>
         <div class="menu-sep"></div>
         <!-- One switch between the two boards: "Sandbox" from a level,
              "Campaign" from the sandbox (ui/campaign.ts). The level list is
@@ -356,6 +358,7 @@
             <button id="levelsCloseBtn" class="icon-btn" title="Close">&times;</button>
         </div>
         <div id="levelsList" class="levels-list"></div>
+        <div id="levelsInfo" class="levels-info" aria-live="polite"></div>
         <div class="modal-panel-footer">
             <button id="sandboxBtn" class="tool-btn">Open the sandbox</button>
             <button id="resetProgressBtn" class="tool-btn danger">Reset progress</button>

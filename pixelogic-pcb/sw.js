@@ -11,12 +11,12 @@
 // keep. Each release gets its own cache, and `activate` purges those of older
 // ones, and only those: other apps on this origin keep caches of their own.
 
-const VERSION = 'd9e52a80548f';
+const VERSION = '44b48e147118';
 const PRECACHE = [
     "./",
-    "./assets/index-C4dWSWCB.css",
-    "./assets/index-Cf_usaQ7.js",
-    "./assets/verify-worker-CFXzvDRN.js",
+    "./assets/index-CQ_3bk1J.js",
+    "./assets/index-CVW1bQMw.css",
+    "./assets/verify-worker-Ci-OsQUe.js",
     "./favicon-32.png",
     "./favicon-64.png",
     "./icon-192.png",
