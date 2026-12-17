@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#4b2e24">
+  <meta name="description" content="Cello practice away from the cello: find notes on a fingerboard, tap rhythms, train your ear.">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <title>Pureza Pocket</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header class="top">
+    <h1>Pureza <span>Pocket</span></h1>
+    <button id="gear" class="icon" aria-label="Settings"></button>
+  </header>
+  <main>
+    <section id="tab-board" class="tab"></section>
+    <section id="tab-rhythm" class="tab" hidden></section>
+    <section id="tab-ear" class="tab" hidden></section>
+  </main>
+  <nav class="tabs">
+    <button data-tab="board">Fingerboard</button>
+    <button data-tab="rhythm">Rhythm</button>
+    <button data-tab="ear">Ear</button>
+  </nav>
+</body>
+</html>
