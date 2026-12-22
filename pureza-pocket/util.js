@@ -21,6 +21,9 @@ export const mean = (xs) => xs.reduce((a, b) => a + b, 0) / xs.length;
 /** Signed number with a real minus sign: +12, −8, 0. */
 export const signed = (n) => (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(n);
 
+/** 1 within `good`, falling in a line to 0 at twice `ok`: the credit Pureza gives. */
+export const credit = (err, good, ok) => { const a = Math.abs(err); return a <= good ? 1 : Math.max(0, 1 - (a - good) / (2 * ok - good)); };
+
 let lock = null;
 /** Keep the screen on while something runs (no-op where unsupported). */
 export async function keepAwake(on) {

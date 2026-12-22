@@ -1,54 +1,80 @@
-// A cello fingerboard under the finger: continuous pitch, true string proportions.
+// A cello fingerboard under the fingers: continuous pitch, true string proportions,
+// seen as the player sees it, with the A string on the left.
 import { h, segmented, openSheet, field, chips, select, icon } from './ui.js';
 import { state, save, pushRecent } from './store.js';
-import { STRINGS, hz, spell, spellAs, nameOf, tonicSpelling, keyName } from './notes.js';
-import { noteSvg, fitsClef } from './notation.js';
-import { Voice, Drone, playNote, audio } from './audio.js';
-import { pick, pickWeighted, median, signed } from './util.js';
+import {
+  STRINGS, MAJOR, MINOR, GOOD_CENTS, OK_CENTS, centsClass, STRING_MM, frac, semis, hz, pure, semisAbove,
+  spell, spellAs, nameOf, tonicSpelling, tonicName, keyName, fifthsOf,
+} from './notes.js';
+import { noteSvg, lineSvg, clefFor, scoreClef } from './notation.js';
+import { Voice, Drone, playNote, audio, canSound } from './audio.js';
+import { TUNES, tuneById, chooseTonic, buildLine, lineInsight } from './tunes.js';
+import { pickWeighted, median, signed } from './util.js';
 
 const S = state.board;
-const STRING_MM = 690; // a full-size cello's vibrating length
-const MAJOR = [0, 2, 4, 5, 7, 9, 11];
-const MINOR = [0, 2, 3, 5, 7, 8, 10];
-// Pure (just) intervals above the tonic, in cents.
-const PURE = { 0: 0, 2: 204, 3: 316, 4: 386, 5: 498, 7: 702, 8: 814, 9: 884, 10: 996, 11: 1088 };
-const GUIDES = ['lines', 'marks', 'none'];
-const GUIDE_LABEL = { lines: 'Lines', marks: 'Marks', none: 'Bare' };
 
-let canvas, cx, staffEl, infoEl, guideBtn;
-let W = 0, H = 0, dpr = 1;
-const fingers = new Map();
-let target = null; // { string, s, midi, ref, sp, clef, deg?, done }
-let reveal = null; // { string, refS, gotS }
-let lastResult = null; // { text, cls }
-let nextTimer = 0;
+// Where on the strings: notes asked for run from lo to hi, the board shows from–to (semitones above the open string).
+const PLACES = {
+  first: { label: 'First position', lo: 1, hi: 6, from: 0, to: 6.7, center: 52 },
+  neck: { label: 'Up to fourth', lo: 1, hi: 10, from: 0, to: 10.8, center: 55 },
+  upper: { label: 'Upper positions', lo: 10, hi: 19, from: 9.2, to: 19.8, center: 67 },
+  all: { label: 'Whole string', lo: 1, hi: 19, from: 0, to: 19.8, center: 60 },
+};
+const REACH = [12, 12, 15, 19]; // how far up each string (C G D A) is much played
+const HARMONICS = [5, 7, 12, 19]; // a quarter, a third, a half and two thirds of the string
+const SHOULDER = 9; // about where the neck meets the body
+const WRONG_CENTS = 60; // in a tune, further off than this is another note
+
+const NUT = 44; // height of the strip above the nut, where the open strings are
+const FOOT = 12;
+
+let canvas, cx, hintEl, promptEl, droneBtn;
+let W = 0, H = 0, dpr = 1, dirty = false, visible = false;
+
+let target = null; // Read, Match: { n, at, string, s, midi, ref, sp, deg, clef, tries, done }
+let line = null; // Tune: { tune, k, tonic, clef, fifths, notes: [{ midi, sp, ref, off, open, tries }], i, done }
+let result = null; // { text, cls }
+let marks = []; // places shown on the board after an answer: { string, s, cls: 'want' | 'good' | 'near' | 'bad' }
+let last = null; // Free: the last pitch, as a MIDI number
+let serial = 0, timer = 0;
+let playing = []; // reference notes sounding
 const drone = new Drone();
-let visible = false;
 
-const PAD_TOP = 18, PAD_BOTTOM = 26;
-const enabled = () => STRINGS.map((_, i) => i).filter((i) => S.strings[i]);
-const fmax = () => 1 - 2 ** (-(S.range + 0.7) / 12);
-const yOf = (s) => PAD_TOP + ((1 - 2 ** (-s / 12)) / fmax()) * (H - PAD_TOP - PAD_BOTTOM);
-function sOf(y) {
-  const f = Math.min(0.95, Math.max(0, ((y - PAD_TOP) / (H - PAD_TOP - PAD_BOTTOM)) * fmax()));
-  return -12 * Math.log2(1 - f);
+/* ---------- geometry ---------- */
+
+const view = () => PLACES[S.place] || PLACES.neck;
+const shown = () => [3, 2, 1, 0].filter((i) => S.mode === 'tune' || S.strings[i]);
+const colW = () => W / shown().length;
+const xOf = (si) => (shown().indexOf(si) + 0.5) * colW();
+function stringAt(x) {
+  const on = shown();
+  return on[Math.max(0, Math.min(on.length - 1, Math.floor(x / colW())))];
 }
-const colW = () => W / enabled().length;
-const xOfString = (si) => (enabled().indexOf(si) + 0.5) * colW();
-const stringAt = (x) => { const en = enabled(); return en[Math.max(0, Math.min(en.length - 1, Math.floor(x / colW())))]; };
+function yOf(s) {
+  const v = view(), a = frac(v.from);
+  return NUT + ((frac(s) - a) / (frac(v.to) - a)) * (H - NUT - FOOT);
+}
+function sOf(y) {
+  const v = view(), a = frac(v.from);
+  const f = a + ((y - NUT) / (H - NUT - FOOT)) * (frac(v.to) - a);
+  return Math.max(v.from, semis(Math.min(0.9, Math.max(0, f))));
+}
+
+/* ---------- screen ---------- */
 
 export function mount(el) {
-  const seg = segmented([['free', 'Free'], ['read', 'Read'], ['ear', 'Ear'], ['drone', 'Drone']], S.mode, (m) => {
+  const seg = segmented([['free', 'Free'], ['read', 'Read'], ['match', 'Match'], ['tune', 'Tune']], S.mode, (m) => {
     S.mode = m; save(); enter();
   });
-  staffEl = h('div', { class: 'fb-staff' });
-  infoEl = h('div', { class: 'fb-info' });
+  droneBtn = h('button', { class: 'pill', onClick: () => { S.drone = !S.drone; save(); enter(true); } });
+  promptEl = h('div', { class: 'fb-prompt' });
   canvas = h('canvas', { class: 'board' });
-  guideBtn = h('button', { class: 'pill', 'aria-label': 'Guides on the fingerboard', onClick: cycleGuides });
-  const wrap = h('div', { class: 'board-wrap' }, canvas);
-  const tools = h('div', { class: 'fb-tools' }, guideBtn,
-    h('button', { class: 'icon', 'aria-label': 'Fingerboard options', onClick: openOptions }, icon('sliders')));
-  el.append(seg, h('div', { class: 'fb-prompt' }, staffEl, infoEl, tools), wrap);
+  hintEl = h('div', { class: 'fb-hint' }, 'Press, slide until it’s right, lift');
+  const wrap = h('div', { class: 'board-wrap' }, canvas, hintEl);
+  el.append(
+    h('div', { class: 'row' }, seg, droneBtn,
+      h('button', { class: 'icon', 'aria-label': 'Fingerboard options', onClick: openOptions }, icon('sliders'))),
+    promptEl, wrap);
   cx = canvas.getContext('2d');
   new ResizeObserver(() => resize(wrap)).observe(wrap);
   canvas.addEventListener('pointerdown', down);
@@ -58,33 +84,38 @@ export function mount(el) {
   canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 }
 
-export function show() { visible = true; enter(); }
+export function show() { visible = true; enter(true); }
 export function hide() {
   visible = false;
+  clearTimeout(timer);
+  quiet();
   drone.stop();
-  for (const f of fingers.values()) f.v.release();
   fingers.clear();
-  clearTimeout(nextTimer);
+  for (const st of strings) { st.voice?.release(); Object.assign(st, { fingers: [], top: null, voice: null, seg: null, segs: [] }); }
 }
 
-function enter() {
-  clearTimeout(nextTimer);
-  reveal = null;
-  lastResult = null;
-  target = null;
-  guideBtn.textContent = GUIDE_LABEL[S.guides[S.mode]];
-  if (S.mode === 'drone' && visible) drone.start(hz(36 + S.tonic)); else drone.stop();
-  if (S.mode === 'free') renderFree(); else newTarget();
-  draw();
+/** Start the current mode; `keep` goes on with the same line of a tune. */
+function enter(keep = false) {
+  const same = keep && S.mode === 'tune' ? line : null;
+  clearTimeout(timer);
+  quiet();
+  target = line = last = result = null;
+  marks = [];
+  if (S.mode === 'tune') newLine(same ? same.k : 0, same);
+  else if (S.mode !== 'free') newTarget();
+  else render();
+  setDrone();
+  repaint();
 }
 
-function cycleGuides() {
-  const g = S.guides[S.mode];
-  S.guides[S.mode] = GUIDES[(GUIDES.indexOf(g) + 1) % GUIDES.length];
-  guideBtn.textContent = GUIDE_LABEL[S.guides[S.mode]];
-  save();
-  draw();
+const tonicPc = () => (S.mode === 'tune' && line ? line.tonic % 12 : S.tonic);
+function setDrone() {
+  if (S.drone && visible) drone.start(hz(36 + tonicPc())); else drone.stop();
+  droneBtn.setAttribute('aria-pressed', String(S.drone));
+  droneBtn.textContent = S.drone ? 'Drone ' + tonicName(tonicPc(), S.mode === 'tune' ? line.tune.minor : S.minor) : 'Drone';
 }
+
+function quiet() { playing.forEach((n) => n.stop()); playing = []; }
 
 function resize(wrap) {
   dpr = window.devicePixelRatio || 1;
@@ -94,282 +125,456 @@ function resize(wrap) {
   draw();
 }
 
-/* ---------- targets ---------- */
+/* ---------- Read and Match: one note at a time ---------- */
 
-function candidates() {
-  const out = [];
-  for (const i of enabled()) for (let s = 1; s <= S.range; s++) out.push({ string: i, s, midi: STRINGS[i].midi + s });
-  return out;
-}
-function weight(c) {
-  const e = S.notes[c.string + ':' + c.s];
-  return e == null ? 2.5 : 1 + Math.min(e, 60) / 12;
-}
-function chooseClef(step) {
-  const on = Object.keys(S.clefs).filter((k) => S.clefs[k]);
-  const fit = on.filter((k) => fitsClef(step, k));
-  if (fit.length) return pick(fit);
-  const order = ['bass', 'tenor', 'treble'];
-  return step < 28 ? order.find((k) => S.clefs[k]) || 'bass' : [...order].reverse().find((k) => S.clefs[k]) || 'treble';
-}
+const clefsOn = () => Object.keys(S.clefs).filter((k) => S.clefs[k]);
 
 function newTarget() {
-  clearTimeout(nextTimer);
-  reveal = null;
-  let pool = candidates();
-  if (S.mode === 'drone') {
-    const scale = S.minor ? MINOR : MAJOR;
-    pool = pool.filter((c) => scale.includes((((c.midi - S.tonic) % 12) + 12) % 12));
+  clearTimeout(timer);
+  result = null;
+  marks = [];
+  const v = view(), scale = S.minor ? MINOR : MAJOR;
+  let pool = [];
+  for (const i of shown()) {
+    for (let s = v.lo; s <= (v === PLACES.upper ? v.hi : Math.min(v.hi, REACH[i])); s++) {
+      const midi = STRINGS[i].midi + s;
+      if (!S.drone || scale.includes(semisAbove(midi, S.tonic))) pool.push({ string: i, s, midi });
+    }
   }
-  if (target && pool.length > 1) pool = pool.filter((c) => c.midi !== target.midi || c.string !== target.string);
-  const c = pickWeighted(pool, weight);
-  let sp, ref = c.midi, deg = null;
-  if (S.mode === 'drone') {
-    const iv = (((c.midi - S.tonic) % 12) + 12) % 12;
-    deg = (S.minor ? MINOR : MAJOR).indexOf(iv);
-    const t = tonicSpelling(S.tonic, S.minor);
-    sp = spellAs(c.midi, (t.letter + deg) % 7);
-    ref = c.midi - iv + PURE[iv] / 100;
-  } else {
-    sp = spell(c.midi, Math.random() < 0.5);
-  }
-  target = { ...c, ref, sp, deg, clef: chooseClef(sp.step), done: false };
-  renderTarget();
-  if (S.mode === 'ear') setTimeout(playTarget, 250);
-  draw();
+  if (target && pool.some((c) => c.midi !== target.midi)) pool = pool.filter((c) => c.midi !== target.midi);
+  // Notes that have gone badly, or not been asked yet, come up more; high up, the upper strings do.
+  const c = pickWeighted(pool, (x) => {
+    const e = S.notes[x.string + ':' + x.s];
+    return (e == null ? 2.5 : 1 + Math.min(e, 60) / 12) * (v === PLACES.upper ? [0.15, 0.4, 1, 1.6][x.string] : 1);
+  });
+  let sp, deg = null, ref = c.midi;
+  if (S.drone) {
+    deg = scale.indexOf(semisAbove(c.midi, S.tonic));
+    sp = spellAs(c.midi, (tonicSpelling(S.tonic, S.minor).letter + deg) % 7);
+    ref = pure(c.midi, S.tonic);
+  } else sp = spell(c.midi, Math.random() < 0.5);
+  target = { ...c, n: ++serial, at: performance.now(), ref, sp, deg, clef: clefFor([sp.step], clefsOn()), tries: 0, done: false };
+  if (S.mode === 'match' && canSound()) timer = setTimeout(playTarget, 250);
+  render();
+  repaint();
 }
 
 function playTarget() {
-  if (!target) return;
   const c = audio();
-  playNote(hz(target.midi), c.currentTime + 0.05, 1.3);
+  quiet();
+  playing = [playNote(hz(target.ref), c.currentTime + 0.05, 1.4)];
 }
 
-/* ---------- prompt area ---------- */
+/** A finger has settled on pitch `m` on string `si` and lifted. */
+function answer(m, si) {
+  const t = target, cents = Math.round((m - t.ref) * 100), a = Math.abs(cents);
+  if (!t.tries++) { // the first try is the one that counts
+    const key = t.string + ':' + t.s, was = S.notes[key];
+    S.notes[key] = Math.min(100, was == null ? a : 0.65 * was + 0.35 * a);
+    pushRecent(S.recent[S.mode], Math.min(a, 100));
+    S.seen = true;
+    save();
+  }
+  let text;
+  if (a > 100) text = 'Played ' + nameOf(spell(m, t.sp.acc < 0));
+  else {
+    text = nameOf(t.sp) + ' ' + signed(cents) + '¢';
+    const mm = STRING_MM * Math.abs(frac(m - STRINGS[si].midi) - frac(t.ref - STRINGS[si].midi));
+    if (a > GOOD_CENTS && si === t.string) text += ' · ' + Math.round(mm) + ' mm';
+  }
+  result = { text, cls: centsClass(cents) };
+  marks = [{ string: t.string, s: t.ref - STRINGS[t.string].midi, cls: 'want' }, { string: si, s: m - STRINGS[si].midi, cls: result.cls }];
+  if (a > GOOD_CENTS) { quiet(); playing = [playNote(hz(t.ref), audio().currentTime + 0.12, 0.9)]; } // how it should have been
+  if (a <= OK_CENTS) { // found; otherwise the same note again
+    t.done = true;
+    timer = setTimeout(newTarget, a <= GOOD_CENTS ? 900 : 1500);
+  }
+  render();
+  repaint();
+}
 
-function recentChip() {
+/* ---------- Tune: a line of notes, checked at its end ---------- */
+
+/** Set out line `k` of the tune: in the key of `same`, or in a key that lies well on this part of the strings. */
+function newLine(k, same = null) {
+  const tune = tuneById(S.tune.id), v = view(), was = line ? line.tonic % 12 : null;
+  const playable = (m) => STRINGS.some((x) => { const s = m - x.midi; return s === 0 || (s >= Math.max(1, v.from) && s <= v.to); });
+  const all = (t) => tune.lines.flatMap((_, j) => buildLine(tune, j, t));
+  const stays = same && all(same.tonic).every((n) => playable(n.midi));
+  const tonic = stays ? same.tonic
+    : chooseTonic(tune, S.tune.key, playable, v.center, was) ?? chooseTonic(tune, 'any', playable, v.center, was);
+  result = null;
+  marks = [];
+  line = {
+    tune, k, tonic,
+    clef: scoreClef(all(tonic).map((n) => n.sp.step), clefsOn()),
+    fifths: fifthsOf(tonic % 12, tune.minor),
+    notes: buildLine(tune, k, tonic).map((n) => ({ ...n, ref: S.drone ? pure(n.midi, tonic % 12) : n.midi, off: null, open: false, tries: 0 })),
+    i: 0, done: false,
+  };
+  render();
+  repaint();
+}
+
+function nextLine() {
+  quiet();
+  if (line.k + 1 < line.tune.lines.length) newLine(line.k + 1, line);
+  else { newLine(0); setDrone(); } // round again, in another key unless one is chosen
+}
+
+function hearLine() {
+  const t = audio().currentTime + 0.08;
+  quiet();
+  playing = line.notes.map((n, i) => playNote(hz(n.ref), t + i * 0.5, 0.45));
+}
+
+/** One note of the tune has ended, at pitch `m`. */
+function tuneNote(seg, m = settled(seg)) {
+  const L = line;
+  if (L.done || seg.end - seg.from < (seg.open ? 40 : 110)) return;
+  const n = L.notes[L.i], off = Math.round((m - n.ref) * 100);
+  if (Math.abs(off) > WRONG_CENTS) {
+    if (seg.open || !seg.fresh) return; // an open string to check against, or a finger that was waiting underneath
+    result = { text: 'Played ' + nameOf(spell(m, L.fifths < 0)), cls: 'bad' };
+    if (++n.tries >= 2) marks = shown().map((i) => ({ string: i, s: n.ref - STRINGS[i].midi, cls: 'want' })).filter((x) => x.s >= view().from && x.s <= view().to);
+  } else {
+    n.off = off;
+    n.open = seg.open;
+    result = null;
+    marks = [];
+    if (++L.i === L.notes.length) endLine();
+  }
+  render();
+  repaint();
+}
+
+function endLine() {
+  const L = line, wrong = L.notes.filter((n) => n.tries).length;
+  L.done = true;
+  const r = lineInsight(L.notes.map((n) => (n.open ? null : n.off)), L.notes.map((n) => nameOf(n.sp)));
+  const rest = r.text === 'In tune' ? 'the rest in tune' : r.text.replace(/^(Drifts|All)/, (w) => w.toLowerCase());
+  result = wrong ? { text: `${wrong} wrong note${wrong > 1 ? 's' : ''}, ${rest}`, cls: 'bad' } : r;
+  S.seen = true;
+  save();
+}
+
+/* ---------- prompt ---------- */
+
+function typical() {
   const r = S.recent[S.mode];
-  if (!r || r.length < 3) return null;
-  return h('span', { class: 'chip-stat', title: 'Typical miss, last ' + Math.min(r.length, 20) }, '±' + Math.round(median(r.slice(-20))) + '¢');
+  return r && r.length >= 5 ? h('span', { class: 'fb-typical' }, 'typical ±' + Math.round(median(r.slice(-20))) + '¢') : null;
+}
+const ORDINAL = ['Tonic', '2nd', '3rd', '4th', '5th', '6th', '7th'];
+
+function render() {
+  hintEl.hidden = S.seen || S.mode === 'free';
+  promptEl.classList.toggle('wide', S.mode === 'tune');
+  if (S.mode === 'free') return renderFree();
+  if (S.mode === 'tune') return renderTune();
+  const t = target;
+  const left = S.mode === 'read'
+    ? h('div', { class: 'fb-staff', html: noteSvg(t.sp, t.clef) })
+    : h('div', { class: 'fb-staff' }, h('button', { class: 'big-play', 'aria-label': 'Hear the note', onClick: playTarget }, icon('play', 32)));
+  promptEl.replaceChildren(left, h('div', { class: 'fb-info' },
+    h('div', { class: 'fb-where' },
+      h('span', { class: 'str-chip' }, STRINGS[t.string].name + ' string'),
+      t.deg != null && h('span', { class: 'muted' }, ORDINAL[t.deg] + (t.deg ? ' of ' : ' ') + tonicName(S.tonic, S.minor)),
+      typical()),
+    h('div', { class: 'fb-result ' + (result ? result.cls : '') }, h('span', {}, result ? result.text : ''),
+      result && !t.done && h('button', { class: 'icon', 'aria-label': 'Next note', onClick: newTarget }, icon('next')))));
 }
 
-function renderTarget() {
-  const showNote = S.mode !== 'ear' || (target && target.done);
-  staffEl.replaceChildren();
-  if (showNote) staffEl.innerHTML = noteSvg(target.sp, target.clef);
-  else staffEl.append(h('button', { class: 'big-play', 'aria-label': 'Play the note again', onClick: playTarget }, icon('replay', 30)));
-  const where = h('div', { class: 'fb-where' },
-    h('span', { class: 'str-chip' }, STRINGS[target.string].name + ' string'),
-    S.mode === 'drone' ? h('span', { class: 'deg-chip' }, String(target.deg + 1)) : null,
-    recentChip());
-  const res = lastResult
-    ? h('div', { class: 'fb-result ' + lastResult.cls }, lastResult.text)
-    : h('div', { class: 'fb-result muted' }, S.mode === 'drone' ? 'over ' + keyName(S.tonic, S.minor).replace(' major', '').replace(' minor', ' m') : '');
-  infoEl.replaceChildren(where, res);
-}
-
+let free = null; // the elements of the Free prompt, updated as the finger moves
 function renderFree() {
-  const f = fingers.values().next().value;
-  staffEl.replaceChildren();
-  if (!f) { infoEl.replaceChildren(h('div', { class: 'fb-big muted' }, '—')); return; }
-  const m = Math.round(f.m);
-  const sp = spell(m, false);
-  staffEl.innerHTML = noteSvg(sp, chooseClef(sp.step));
-  const c = Math.round((f.m - m) * 100);
-  const cls = Math.abs(c) <= 10 ? 'good' : Math.abs(c) <= 25 ? 'near' : 'bad';
-  infoEl.replaceChildren(h('div', { class: 'fb-big' }, nameOf(sp), h('span', { class: 'cents ' + cls }, signed(c) + '¢')));
+  if (last == null) {
+    free = null;
+    promptEl.replaceChildren(h('div', { class: 'empty' }, 'Touch a string and slide'));
+    return;
+  }
+  if (!free) {
+    free = { n: null, staff: h('div', { class: 'fb-staff' }), name: h('span'), cents: h('span'), big: h('div') };
+    free.big.append(free.name, free.cents);
+    promptEl.replaceChildren(free.staff, h('div', { class: 'fb-info' }, free.big));
+  }
+  const n = Math.round(last), c = Math.round((last - (S.drone ? pure(n, S.tonic) : n)) * 100);
+  if (free.n !== n) {
+    const sp = S.drone ? inKey(n) : spell(n);
+    free.n = n;
+    free.staff.innerHTML = noteSvg(sp, clefFor([sp.step], clefsOn()));
+    free.name.textContent = nameOf(sp);
+  }
+  free.cents.textContent = signed(c) + '¢';
+  free.cents.className = 'cents ' + centsClass(c);
+  free.big.className = 'fb-big' + (strings.some((st) => st.voice) ? '' : ' muted');
+}
+/** A note's spelling in the drone's key, if it belongs to it. */
+function inKey(midi) {
+  const deg = (S.minor ? MINOR : MAJOR).indexOf(semisAbove(midi, S.tonic));
+  return deg < 0 ? spell(midi, fifthsOf(S.tonic, S.minor) < 0) : spellAs(midi, (tonicSpelling(S.tonic, S.minor).letter + deg) % 7);
 }
 
-/* ---------- touch ---------- */
+function renderTune() {
+  const L = line;
+  const notes = L.notes.map((n, i) => {
+    if (!L.done) return { sp: n.sp, cls: i < L.i ? 'past' : '' };
+    if (n.tries) return { sp: n.sp, cls: 'bad', label: '×' };
+    if (n.open) return { sp: n.sp, cls: 'good' };
+    return { sp: n.sp, cls: centsClass(n.off), label: Math.abs(n.off) > GOOD_CENTS ? signed(n.off) : '' };
+  });
+  promptEl.replaceChildren(
+    h('div', { class: 'fb-line', html: lineSvg(notes, L.clef, L.fifths, L.done ? -1 : L.i) }),
+    h('div', { class: 'fb-line-row' },
+      h('button', { class: 'icon', 'aria-label': 'Hear the line', onClick: hearLine }, icon('play', 20)),
+      h('div', { class: 'fb-line-text ' + (result ? 'said ' + result.cls : 'muted') }, result ? result.text : L.tune.name + ' · ' + keyName(L.tonic % 12, L.tune.minor)),
+      h('button', { class: 'icon' + (L.done ? ' go' : ''), 'aria-label': 'Next line', onClick: nextLine }, icon('next'))));
+}
 
-/** Pointer position in board pixels (offsetX/Y are unreliable when the page is scaled). */
+/* ---------- fingers ---------- */
+
+// Each string sounds one note: the finger nearest the bridge. Lift it, and the finger behind it sounds again.
+// A `seg` is one such note: { fresh (its finger just landed), serial, from, end, open, path: [{ t, m }] }.
+const strings = STRINGS.map(() => ({ fingers: [], top: null, voice: null, seg: null, segs: [] }));
+const fingers = new Map(); // pointerId -> { si, s, open }
+
+/** Pointer position in board pixels. */
 function local(e) {
   const r = canvas.getBoundingClientRect();
   return [((e.clientX - r.left) * W) / r.width, ((e.clientY - r.top) * H) / r.height];
+}
+/** At the nut or above it, the string is open. */
+function put(f, y) {
+  f.s = y < NUT ? 0 : sOf(y);
+  f.open = f.s < 0.2;
+  if (f.open) f.s = 0;
 }
 
 function down(e) {
   e.preventDefault();
   try { canvas.setPointerCapture(e.pointerId); } catch { /* not capturable */ }
-  const [x, y] = local(e);
-  const si = stringAt(x);
-  const s = sOf(y);
-  const m = STRINGS[si].midi + s;
-  const v = new Voice();
-  v.start(hz(m));
-  fingers.set(e.pointerId, { si, s, m, v, samples: [{ t: e.timeStamp, m }] });
-  if (target && target.done) reveal = null;
-  if (S.mode === 'free') renderFree();
-  draw();
+  const [x, y] = local(e), f = { si: stringAt(x) };
+  if (S.mode === 'tune') { quiet(); if (line.done) newLine(line.k, line); } // touching the board plays the line again
+  put(f, y);
+  fingers.set(e.pointerId, f);
+  strings[f.si].fingers.push(f);
+  sound(f.si, e.timeStamp, f);
 }
 
 function move(e) {
   const f = fingers.get(e.pointerId);
   if (!f) return;
-  const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
-  for (const ev of evs.length ? evs : [e]) {
-    f.s = sOf(local(ev)[1]);
-    f.m = STRINGS[f.si].midi + f.s;
-    f.samples.push({ t: ev.timeStamp, m: f.m });
-  }
-  if (f.samples.length > 400) f.samples.splice(0, 200);
-  f.v.glide(hz(f.m));
-  if (S.mode === 'free') renderFree();
-  draw();
+  const evs = e.getCoalescedEvents?.() ?? [];
+  for (const ev of evs.length ? evs : [e]) { put(f, local(ev)[1]); sound(f.si, ev.timeStamp); }
 }
 
 function up(e) {
   const f = fingers.get(e.pointerId);
   if (!f) return;
   fingers.delete(e.pointerId);
-  f.v.release();
-  if (e.type === 'pointerup') commit(f, e.timeStamp);
-  if (S.mode === 'free') renderFree();
-  draw();
+  strings[f.si].fingers = strings[f.si].fingers.filter((x) => x !== f);
+  sound(f.si, e.timeStamp, null, e.type === 'pointercancel');
 }
 
-/** The finger lifted: judge where it rested over its last moment. */
-function commit(f, tUp) {
-  if (S.mode === 'free' || !target || target.done) return;
-  if (tUp - f.samples[0].t < 250) return; // a brush, not an answer
-  const win = f.samples.filter((p) => p.t >= tUp - 330 && p.t <= tUp - 40);
-  const m = median((win.length ? win : f.samples.slice(-3)).map((p) => p.m));
-  const cents = Math.round((m - target.ref) * 100);
-  const a = Math.abs(cents);
-  if (a > 100) {
-    lastResult = { text: nameOf(spell(Math.round(m), target.sp.acc < 0)), cls: 'bad' };
-  } else {
-    let text = nameOf(target.sp) + '  ' + signed(cents) + '¢';
-    if (f.si === target.string) {
-      const sT = target.ref - STRINGS[f.si].midi, sA = m - STRINGS[f.si].midi;
-      const mm = STRING_MM * (2 ** (-sT / 12) - 2 ** (-sA / 12));
-      const r = Math.round(mm * 10) / 10;
-      if (Math.abs(r) >= 0.5) text += ' · ' + signed(Math.abs(r) >= 3 ? Math.round(r) : r) + ' mm';
-    }
-    lastResult = { text, cls: a <= 10 ? 'good' : a <= 25 ? 'near' : 'bad' };
+/** Bring a string's sound in line with the fingers on it. */
+function sound(si, t, landed = null, cancelled = false) {
+  const st = strings[si];
+  const top = st.fingers.reduce((a, f) => (a && a.s >= f.s ? a : f), null);
+  if (top !== st.top) {
+    if (st.seg) { st.seg.end = t; if (S.mode === 'tune' && !cancelled) tuneNote(st.seg); }
+    st.seg = top ? { fresh: top === landed, serial, from: t, end: t, open: top.open, path: [] } : null;
+    if (top) st.segs.push(st.seg);
+    st.top = top;
   }
-  const key = target.string + ':' + target.s;
-  const prev = S.notes[key];
-  S.notes[key] = Math.min(100, prev == null ? a : 0.65 * prev + 0.35 * a);
-  pushRecent(S.recent[S.mode], Math.min(a, 100));
-  save();
-  target.done = true;
-  reveal = { string: target.string, refS: target.ref - STRINGS[target.string].midi, gotS: m - STRINGS[f.si].midi, gotString: f.si };
-  renderTarget();
-  nextTimer = setTimeout(() => { lastResult = null; newTarget(); }, a <= 25 ? 1300 : 2200);
+  if (top) {
+    const m = STRINGS[si].midi + top.s;
+    st.seg.open = top.open;
+    st.seg.path.push({ t, m });
+    if (st.seg.path.length > 800) st.seg.path.splice(0, 400);
+    if (S.mode === 'tune') shift(st, t, m);
+    if (st.voice) st.voice.glide(hz(m)); else st.voice = new Voice(hz(m));
+    last = m;
+  } else if (st.voice) {
+    const segs = st.segs;
+    st.voice.release(segs[segs.length - 1].open ? 0.35 : 0.05); // an open string rings on
+    st.voice = null;
+    st.segs = [];
+    if (!cancelled && (S.mode === 'read' || S.mode === 'match')) lifted(si, segs);
+  }
+  if (S.mode === 'free') renderFree();
+  repaint();
+}
+
+/** The median pitch of a path from t0 to t1; a finger that keeps still leaves no points. */
+function pitchOver(path, t0, t1) {
+  const xs = [];
+  let k = 0;
+  for (let t = t0; t <= t1; t += 10) {
+    while (k + 1 < path.length && path[k + 1].t <= t) k++;
+    xs.push(path[k].m);
+  }
+  return median(xs);
+}
+/** Where a note was settled: its last moments, without the finger rolling off the glass. */
+const settled = (seg) => pitchOver(seg.path, Math.max(seg.from, seg.end - 330), Math.max(seg.from + 20, seg.end - 50));
+
+/** In a tune: a finger that has rested on the note wanted and slides on, without lifting, has played it. */
+function shift(st, t, m) {
+  const n = !line.done && line.notes[line.i], g = st.seg;
+  if (!n || g.open) return;
+  if (Math.abs(m - n.ref) <= 0.8) { g.there = true; return; }
+  if (!g.there) return;
+  g.there = false;
+  for (let j = g.path.length - 2, i; j >= 0; j--) { // the last place where it kept still
+    for (i = j; i > 0 && Math.abs(g.path[i - 1].m - g.path[j].m) < 0.1; i--);
+    if (g.path[j + 1].t - g.path[i].t < 150) continue;
+    const at = pitchOver(g.path, g.path[i].t, g.path[j + 1].t);
+    if (Math.abs(at - n.ref) * 100 > WRONG_CENTS) return;
+    g.end = t;
+    st.seg = { fresh: true, serial, from: t, end: t, open: false, path: [{ t, m }] };
+    st.segs.push(st.seg);
+    tuneNote(g, at);
+    return;
+  }
+}
+
+/** All fingers have left a string: was it an answer? */
+function lifted(si, segs) {
+  if (!target || target.done) return;
+  const seg = segs.filter((g) => g.fresh && !g.open && g.end - g.from >= 200).pop(); // not a brush, nor an open string
+  if (!seg) return;
+  const m = settled(seg);
+  if (seg.serial !== target.n) { // down since before this note was shown: an answer only if it has moved since
+    const then = seg.path.filter((p) => p.t <= target.at).pop();
+    if (!then || Math.abs(m - then.m) < 0.3) return;
+  }
+  answer(m, si);
 }
 
 /* ---------- drawing ---------- */
 
-const css = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+const PEARL = 'rgba(240,225,200,';
+const MARK = { want: '#79d796', good: '#79d796', near: '#f0c04e', bad: '#ff8a70' };
 
-function draw() {
-  if (!cx || !W) return;
-  cx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  cx.clearRect(0, 0, W, H);
-  const en = enabled();
-  const cw = colW();
-  // ebony
-  cx.fillStyle = '#231915';
-  roundRect(0, 0, W, H, 14); cx.fill();
-  // nut
-  cx.fillStyle = '#e9dcc4';
-  cx.fillRect(0, PAD_TOP - 6, W, 5);
-
-  const guide = S.guides[S.mode];
-  cx.font = '11px system-ui, sans-serif';
-  cx.textBaseline = 'middle';
-  if (guide === 'lines') {
-    en.forEach((si, col) => {
-      const x = (col + 0.5) * cw;
-      for (let s = 1; s <= S.range; s++) {
-        const sp = spell(STRINGS[si].midi + s, false);
-        const y = yOf(s);
-        const natural = sp.acc === 0;
-        cx.strokeStyle = natural ? 'rgba(240,225,200,.38)' : 'rgba(240,225,200,.16)';
-        cx.lineWidth = 1;
-        cx.beginPath(); cx.moveTo(x - cw * 0.32, y); cx.lineTo(x + cw * 0.32, y); cx.stroke();
-        if (natural) {
-          cx.fillStyle = 'rgba(240,225,200,.55)';
-          cx.fillText(nameOf(sp, false), x - cw * 0.32 - 1 - 8, y);
-        }
-      }
-    });
-  } else if (guide === 'marks') {
-    // Landmarks a cellist feels: the fourth (next string's note), the fifth, the octave.
-    for (const s of [5, 7, 12]) {
-      if (s > S.range) continue;
-      const y = yOf(s);
-      cx.fillStyle = 'rgba(240,225,200,.5)';
-      en.forEach((_, col) => {
-        const x = col * cw + (col < en.length - 1 ? cw : 0);
-        if (col < en.length - 1) { cx.beginPath(); cx.arc(x, y, s === 12 ? 4 : 3, 0, 7); cx.fill(); }
-      });
-      if (en.length === 1) { cx.beginPath(); cx.arc(cw * 0.15, y, 3, 0, 7); cx.fill(); }
-    }
-  }
-
-  // strings
-  en.forEach((si, col) => {
-    const x = (col + 0.5) * cw;
-    const grad = cx.createLinearGradient(x - 3, 0, x + 3, 0);
-    grad.addColorStop(0, '#8d7a5c'); grad.addColorStop(0.5, '#f1e4c8'); grad.addColorStop(1, '#8d7a5c');
-    cx.strokeStyle = grad;
-    cx.lineWidth = 4.2 - si * 0.6;
-    cx.beginPath(); cx.moveTo(x, PAD_TOP - 6); cx.lineTo(x, H); cx.stroke();
-    cx.fillStyle = 'rgba(240,225,200,.45)';
-    cx.textAlign = 'center';
-    cx.fillText(STRINGS[si].name, x + 12, H - 12);
-    cx.textAlign = 'start';
-  });
-
-  // where it was, and where it should have been
-  if (reveal && en.includes(reveal.string)) {
-    const x = xOfString(reveal.string);
-    const y = yOf(reveal.refS);
-    cx.strokeStyle = css('--accent') || '#c76a4a';
-    cx.lineWidth = 3;
-    cx.beginPath(); cx.moveTo(x - cw * 0.38, y); cx.lineTo(x + cw * 0.38, y); cx.stroke();
-    if (en.includes(reveal.gotString)) {
-      cx.strokeStyle = 'rgba(255,255,255,.85)';
-      cx.lineWidth = 2;
-      cx.beginPath(); cx.arc(xOfString(reveal.gotString), yOf(reveal.gotS), 15, 0, 7); cx.stroke();
-    }
-  }
-
-  for (const f of fingers.values()) {
-    if (!en.includes(f.si)) continue;
-    const x = xOfString(f.si), y = yOf(f.s);
-    cx.fillStyle = 'rgba(199,106,74,.32)';
-    cx.beginPath(); cx.arc(x, y, 26, 0, 7); cx.fill();
-    cx.fillStyle = 'rgba(232,140,104,.95)';
-    cx.beginPath(); cx.arc(x, y, 9, 0, 7); cx.fill();
-  }
+function repaint() {
+  if (dirty) return;
+  dirty = true;
+  requestAnimationFrame(draw);
 }
 
-function roundRect(x, y, w, hgt, r) {
-  cx.beginPath();
-  cx.moveTo(x + r, y); cx.arcTo(x + w, y, x + w, y + hgt, r); cx.arcTo(x + w, y + hgt, x, y + hgt, r);
-  cx.arcTo(x, y + hgt, x, y, r); cx.arcTo(x, y, x + w, y, r); cx.closePath();
+function draw() {
+  dirty = false;
+  if (!cx || !W) return;
+  const v = view(), on = shown(), cw = colW(), guide = S.guides[S.mode], inTune = S.mode === 'tune';
+  cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  cx.clearRect(0, 0, W, H);
+  cx.save();
+  cx.beginPath(); cx.roundRect(0, 0, W, H, 14); cx.clip();
+  cx.textBaseline = 'middle';
+
+  // the head, and the ebony below the nut
+  cx.fillStyle = '#4a3325'; cx.fillRect(0, 0, W, NUT);
+  const wood = cx.createLinearGradient(0, 0, W, 0);
+  wood.addColorStop(0, '#1b1310'); wood.addColorStop(0.5, '#2a1f1a'); wood.addColorStop(1, '#1b1310');
+  cx.fillStyle = wood; cx.fillRect(0, NUT, W, H - NUT);
+  if (v.from === 0) { cx.fillStyle = '#e9dcc4'; cx.fillRect(0, NUT - 5, W, 5); }
+  else { // the lower part of the string is out of view
+    cx.strokeStyle = PEARL + '.45)'; cx.lineWidth = 1.5; cx.beginPath();
+    for (let x = 0, k = 0; x <= W + 8; x += 8, k++) cx.lineTo(x, NUT - 3 + (k % 2 ? 3 : -3));
+    cx.stroke();
+  }
+
+  if (guide !== 'none') {
+    // the body's shoulders, either side of the fingerboard
+    if (SHOULDER < v.to) {
+      const y = SHOULDER > v.from ? yOf(SHOULDER) : NUT, r = SHOULDER > v.from ? 16 : 0;
+      cx.fillStyle = '#b9793f';
+      cx.beginPath(); cx.moveTo(0, y); cx.quadraticCurveTo(5, y + 2, 6, y + r); cx.lineTo(6, H); cx.lineTo(0, H); cx.fill();
+      cx.beginPath(); cx.moveTo(W, y); cx.quadraticCurveTo(W - 5, y + 2, W - 6, y + r); cx.lineTo(W - 6, H); cx.lineTo(W, H); cx.fill();
+    }
+    cx.fillStyle = PEARL + '.55)';
+    for (const s of HARMONICS) {
+      if (s < v.from || s > v.to) continue;
+      const xs = on.length > 1 ? on.slice(1).map((_, i) => (i + 1) * cw) : [cw * 0.2];
+      for (const x of xs) { cx.beginPath(); cx.arc(x, yOf(s), s === 12 ? 4.5 : 3, 0, 7); cx.fill(); }
+    }
+  }
+  if (guide === 'lines') {
+    cx.font = '11px system-ui, sans-serif';
+    for (const si of on) {
+      const x = xOf(si);
+      for (let s = Math.max(1, Math.ceil(v.from)); s <= v.to; s++) {
+        const midi = STRINGS[si].midi + s;
+        const sp = S.drone && !inTune ? inKey(midi) : spell(midi);
+        const main = S.drone && !inTune ? (S.minor ? MINOR : MAJOR).includes(semisAbove(midi, S.tonic)) : sp.acc === 0;
+        const y = yOf(S.drone ? pure(midi, tonicPc()) - STRINGS[si].midi : s);
+        cx.strokeStyle = PEARL + (main ? '.42)' : '.15)'); cx.lineWidth = 1;
+        cx.beginPath(); cx.moveTo(x - cw * 0.3, y); cx.lineTo(x + cw * 0.3, y); cx.stroke();
+        if (main) { cx.fillStyle = PEARL + '.62)'; cx.textAlign = 'right'; cx.fillText(nameOf(sp, false), x - cw * 0.3 - 3, y); }
+      }
+    }
+  }
+
+  // strings, and their letters: the one to use is lit
+  cx.textAlign = 'center';
+  for (const si of on) {
+    const x = xOf(si), st = strings[si], w = 1.6 + (3 - si) * 0.75;
+    const wound = cx.createLinearGradient(x - w / 2, 0, x + w / 2, 0);
+    wound.addColorStop(0, '#8d7a5c'); wound.addColorStop(0.5, st.voice ? '#fff6e0' : '#e4d5b6'); wound.addColorStop(1, '#8d7a5c');
+    cx.fillStyle = wound;
+    cx.fillRect(x - w / 2, 34, w, H - 34);
+    const lit = target && target.string === si;
+    cx.fillStyle = st.top?.open ? '#fff1dc' : lit ? '#c76a4a' : '#6b4d3a';
+    cx.beginPath(); cx.arc(x, 18, 14, 0, 7); cx.fill();
+    cx.fillStyle = st.top?.open ? '#4b2e24' : '#f7ead6';
+    cx.font = '600 14px system-ui, sans-serif';
+    cx.fillText(STRINGS[si].name, x, 18.5);
+  }
+
+  // after an answer: where it belongs, and where the finger was
+  for (const k of marks) {
+    if (!on.includes(k.string)) continue;
+    const x = xOf(k.string), y = yOf(k.s);
+    cx.strokeStyle = MARK[k.cls];
+    if (k.s === 0) { cx.lineWidth = 3; cx.beginPath(); cx.arc(x, 18, 17, 0, 7); cx.stroke(); } // the open string
+    else if (k.cls === 'want') { cx.lineWidth = 3; cx.beginPath(); cx.moveTo(x - cw * 0.36, y); cx.lineTo(x + cw * 0.36, y); cx.stroke(); }
+    else { cx.lineWidth = 2.5; cx.beginPath(); cx.arc(x, y, 13, 0, 7); cx.stroke(); }
+  }
+
+  // fingers, with a hairline that shows past the fingertip; one that isn't sounding is dim
+  for (const f of fingers.values()) {
+    if (f.open || !on.includes(f.si)) continue;
+    const x = xOf(f.si), y = yOf(f.s), top = strings[f.si].top === f;
+    cx.fillStyle = top ? 'rgba(232,140,104,.28)' : 'rgba(232,140,104,.12)';
+    cx.beginPath(); cx.arc(x, y, 32, 0, 7); cx.fill();
+    if (top) {
+      cx.strokeStyle = 'rgba(255,190,160,.75)'; cx.lineWidth = 1;
+      cx.beginPath(); cx.moveTo(Math.max(0, x - cw), y); cx.lineTo(Math.min(W, x + cw), y); cx.stroke();
+    }
+    cx.fillStyle = top ? '#ffb596' : 'rgba(232,140,104,.5)';
+    cx.beginPath(); cx.arc(x, y, 5, 0, 7); cx.fill();
+  }
+  cx.restore();
 }
 
 /* ---------- options ---------- */
 
-function openOptions() {
-  const body = h('div', {},
-    field('Strings', chips(STRINGS.map((s, i) => [i, s.name]), enabled(), (on) => {
-      S.strings = STRINGS.map((_, i) => on.includes(i)); save(); enter();
-    })),
-    field('Up to', select([[5, 'First position'], [7, 'Fourth position'], [12, 'Octave'], [19, 'Thumb position']], S.range, (v) => {
-      S.range = +v; save(); enter();
-    }, 'Highest note')),
-    field('Clefs', chips([['bass', 'Bass'], ['tenor', 'Tenor'], ['treble', 'Treble']], Object.keys(S.clefs).filter((k) => S.clefs[k]), (on) => {
-      for (const k in S.clefs) S.clefs[k] = on.includes(k); save(); if (S.mode !== 'free') newTarget();
-    })),
-    S.mode === 'drone' ? field('Drone',
-      select([...Array(12).keys()].map((pc) => [pc, keyName(pc, false).replace(' major', '')]), S.tonic, (v) => { S.tonic = +v; save(); enter(); }, 'Key'),
-      segmented([[false, 'Major'], [true, 'Minor']], S.minor, (v) => { S.minor = v; save(); enter(); }, 'small')) : null,
-  );
-  openSheet('Fingerboard', body);
-}
+const KEYS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
 
+function openOptions() {
+  const inTune = S.mode === 'tune';
+  const redo = () => { save(); enter(true); };
+  const retune = () => { line = null; redo(); };
+  openSheet('Fingerboard', h('div', {},
+    inTune && field('Tune', select(TUNES.map((t) => [t.id, t.name]), S.tune.id, (v) => { S.tune.id = v; retune(); }, 'Tune')),
+    inTune && field('Key', select([['any', 'Varies'], ...KEYS.map((pc) => [pc, tonicName(pc, tuneById(S.tune.id).minor)])], S.tune.key, (v) => { S.tune.key = v === 'any' ? v : +v; retune(); }, 'Key')),
+    field('Where', select(Object.entries(PLACES).map(([k, p]) => [k, p.label]), S.place, (v) => { S.place = v; retune(); }, 'Where on the strings')),
+    !inTune && field('Strings', chips([3, 2, 1, 0].map((i) => [i, STRINGS[i].name]), shown(), (on) => { S.strings = STRINGS.map((_, i) => on.includes(i)); redo(); })),
+    field('Clefs', chips([['bass', 'Bass'], ['tenor', 'Tenor'], ['treble', 'Treble']], clefsOn(), (on) => {
+      for (const k in S.clefs) S.clefs[k] = on.includes(k);
+      redo();
+    })),
+    field('Board', segmented([['lines', 'Notes'], ['marks', 'Marks'], ['none', 'Bare']], S.guides[S.mode], (v) => { S.guides[S.mode] = v; save(); repaint(); }, 'small')),
+    !inTune && field('Drone',
+      select(KEYS.map((pc) => [pc, tonicName(pc, S.minor)]), S.tonic, (v) => { S.tonic = +v; redo(); }, 'Drone note'),
+      segmented([[false, 'Major'], [true, 'Minor']], S.minor, (v) => { S.minor = v; redo(); }, 'small')),
+  ));
+}

@@ -1,6 +1,7 @@
-// Small SVG engravers: one note on a staff, and a rhythm on a one-line staff.
+// Small SVG engravers: one note on a staff, a line of notes in a key, and a rhythm on a one-line staff.
 import { GLYPHS } from './glyphs.js';
-import { nameOf } from './notes.js';
+import { nameOf, signature } from './notes.js';
+import { pick } from './util.js';
 
 const SP = 10; // staff space in SVG units
 const K = SP / 250; // font units -> SVG units
@@ -19,8 +20,22 @@ export const CLEFS = {
   treble: { glyph: 'gClef', bottom: 30, origin: 32 }, // E4 … G4 line
 };
 
-/** Up to three ledger lines either side. */
-export const fitsClef = (step, clef) => step >= CLEFS[clef].bottom - 6 && step <= CLEFS[clef].bottom + 14;
+/** How many steps beyond the staff a clef leaves the furthest of these notes (2 per ledger line). */
+const beyond = (steps, clef) => Math.max(0, CLEFS[clef].bottom - Math.min(...steps), Math.max(...steps) - CLEFS[clef].bottom - 8);
+
+/**
+ * A clef for notes at these staff steps: one of those switched on, with up to two ledger lines, or three;
+ * past that, whichever a score would turn to.
+ */
+export function clefFor(steps, on) {
+  for (const room of [4, 6]) {
+    const ok = on.filter((k) => beyond(steps, k) <= room);
+    if (ok.length) return pick(ok);
+  }
+  return scoreClef(steps, Object.keys(CLEFS));
+}
+/** The clef a score would use for these notes: the fewest ledger lines, bass before tenor before treble. */
+export const scoreClef = (steps, on) => on.reduce((a, k) => (beyond(steps, k) < beyond(steps, a) ? k : a));
 
 /** A whole note on a five-line staff. */
 export function noteSvg(sp, clef) {
@@ -42,6 +57,55 @@ export function noteSvg(sp, clef) {
   return `<svg class="staff" viewBox="0 0 ${W} ${H}" role="img" aria-label="${nameOf(sp)}">${out}</svg>`;
 }
 
+// Where each sharp or flat of a signature is written, in the order F C G D A E B (flats: the reverse).
+const SIGNS = {
+  treble: { sharps: [38, 35, 39, 36, 33, 37, 34], flats: [34, 37, 33, 36, 32, 35, 31] },
+  bass: { sharps: [24, 21, 25, 22, 19, 23, 20], flats: [20, 23, 19, 22, 18, 21, 17] },
+  tenor: { sharps: [24, 28, 25, 29, 26, 30, 27], flats: [27, 30, 26, 29, 25, 28, 24] },
+};
+const ACCS = { '-1': 'accFlat', 0: 'accNatural', 1: 'accSharp' };
+
+/**
+ * A line of notes without rhythm, in the key with `fifths` sharps (flats if negative).
+ * notes: [{ sp, cls, label }]; now: index of the note to play, or −1.
+ */
+export function lineSvg(notes, clef, fifths, now = -1) {
+  const W = 388, H = 112, k = 0.85, gap = SP * k, top = 34, bottomY = top + 4 * gap;
+  const c = CLEFS[clef];
+  const y = (s) => bottomY - ((s - c.bottom) * gap) / 2;
+  const { accs, order } = signature(fifths);
+  let out = '';
+  for (let i = 0; i < 5; i++) out += `<line class="sl" x1="1" x2="${W - 1}" y1="${f1(top + i * gap)}" y2="${f1(top + i * gap)}"/>`;
+  out += g(c.glyph, 5, y(c.origin), '', k);
+  let x = 5 + gw(c.glyph, k) + 7;
+  order.forEach((_, i) => {
+    const name = fifths > 0 ? 'accSharp' : 'accFlat';
+    out += g(name, x, y(SIGNS[clef][fifths > 0 ? 'sharps' : 'flats'][i]), '', k);
+    x += gw(name, k) + 0.5;
+  });
+  x += 6;
+  const room = (W - 4 - x) / notes.length, hw = gw('noteheadBlack', k);
+  const under = Math.min(H - 3, Math.max(bottomY, ...notes.map((n) => y(n.sp.step))) + 21); // labels go below everything
+  const inForce = {}; // an accidental lasts to the end of the line at its own place on the staff
+  notes.forEach((n, i) => {
+    const mid = x + room * (i + 0.5), nx = mid - hw / 2, { sp } = n;
+    let s = '';
+    if (i === now) s += `<rect class="now-band" x="${f1(mid - Math.min(room, 40) / 2)}" y="1" width="${f1(Math.min(room, 40))}" height="${H - 2}" rx="9"/>`;
+    const ledger = (st) => { s += `<line class="sl" x1="${f1(nx - 4)}" x2="${f1(nx + hw + 4)}" y1="${f1(y(st))}" y2="${f1(y(st))}"/>`; };
+    for (let st = c.bottom - 2; st >= sp.step; st -= 2) ledger(st);
+    for (let st = c.bottom + 10; st <= sp.step; st += 2) ledger(st);
+    if (sp.acc !== (inForce[sp.step] ?? accs[sp.letter])) {
+      const an = ACCS[sp.acc];
+      s += g(an, nx - gw(an, k) - 2.5, y(sp.step), 'nh', k);
+      inForce[sp.step] = sp.acc;
+    }
+    s += g('noteheadBlack', nx, y(sp.step), 'nh', k);
+    if (n.label) s += `<text class="lbl" x="${f1(mid)}" y="${f1(under)}" text-anchor="middle">${n.label}</text>`;
+    out += `<g class="ev ${n.cls || ''}">${s}</g>`;
+  });
+  return `<svg class="music" viewBox="0 0 ${W} ${H}" role="img" aria-label="${notes.map((n) => nameOf(n.sp)).join(' ')}">${out}</svg>`;
+}
+
 const HEAD = { w: 'noteheadWhole', h: 'noteheadHalf' };
 const REST = { w: 'restWhole', h: 'restHalf', q: 'restQuarter', e: 'rest8th', t: 'rest8th', s: 'rest16th' };
 const beamLevel = (ev) => (ev.base === 's' ? 2 : 1);
@@ -54,8 +118,9 @@ const beamable = (ev) => !ev.rest && (ev.base === 'e' || ev.base === 's' || ev.b
  */
 export function rhythmSvg(bars, meter) {
   const W = 360;
-  const dense = bars.some((b) => b.length > 8);
-  const perRow = dense || bars.length === 1 ? 1 : 2;
+  // Two bars in a row if both have the room: a rest or a flag needs more of it than a beamed note.
+  const need = (bar) => bar.reduce((a, ev) => a + (ev.rest || !beamable(ev) ? 20 : 17), 0) + 6 * bar.filter((ev, k) => ev.rest && k > 0 && beamable(bar[k - 1])).length;
+  const perRow = bars.length > 1 && bars.every((b) => need(b) <= 136) ? 2 : 1;
   const rows = Math.ceil(bars.length / perRow);
   const rowH = 72, lead = 26;
   const H = rows * rowH + 2;
@@ -80,7 +145,7 @@ export function rhythmSvg(bars, meter) {
       if (last) out += `<rect class="bar-thick" x="${f1(bx - 2)}" y="${y - 2 * SP}" width="2.5" height="${4 * SP}"/>`;
     }
   }
-  return `<svg class="rhythm" viewBox="0 0 ${W} ${H}" role="img" aria-label="Rhythm">${out}</svg>`;
+  return `<svg class="music" viewBox="0 -8 ${W} ${H + 8}" role="img" aria-label="Rhythm">${out}</svg>`;
 }
 
 function engraveBar(bar, x0, width, y, meter) {
@@ -107,8 +172,8 @@ function engraveBar(bar, x0, width, y, meter) {
     const x = xs[k];
     let s = `<g class="ev ${ev.cls || ''}" data-i="${ev.i}">`;
     if (ev.rest) {
-      const ry = ev.base === 'w' ? y - SP : y;
-      s += g(REST[ev.base], x, ry, 'rest');
+      const rx = ev.full ? x0 + width / 2 - gw(REST.w) / 2 : x; // a whole bar's rest sits in the middle
+      s += g(REST[ev.base], rx, y, 'rest'); // on the line, a half rest sits and a whole one hangs
       if (ev.dot) s += g('augDot', x + gw(REST[ev.base]) + 3, y - SP / 2);
     } else {
       const head = HEAD[ev.base] || 'noteheadBlack';

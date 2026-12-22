@@ -1,34 +1,34 @@
 import { h, openSheet, field, stepper, toggle, icon } from './ui.js';
 import { state, save, resetProgress } from './store.js';
-import { signed } from './util.js';
+import { rest, wake } from './audio.js';
 import * as board from './fingerboard.js';
 import * as rhythm from './rhythm.js';
 import * as ear from './ear.js';
 
-export const VERSION = '1.0.0';
+export const VERSION = '1.1.0'; // and in sw.js
 
 const tabs = { board, rhythm, ear };
+const buttons = [...document.querySelectorAll('nav [data-tab]')];
 let current = null;
 
 for (const [k, m] of Object.entries(tabs)) m.mount(document.getElementById('tab-' + k));
 
 function show(k) {
   if (current === k) return;
-  if (current) tabs[current].hide?.();
+  if (current) tabs[current].hide();
   current = k;
   for (const key in tabs) document.getElementById('tab-' + key).hidden = key !== k;
-  document.querySelectorAll('nav.tabs button').forEach((b) => b.setAttribute('aria-current', b.dataset.tab === k ? 'page' : 'false'));
+  for (const b of buttons) b.setAttribute('aria-current', b.dataset.tab === k ? 'page' : 'false');
   tabs[k].show?.();
   state.tab = k;
   save();
 }
-
-document.querySelectorAll('nav.tabs button').forEach((b) => (b.onclick = () => show(b.dataset.tab)));
-show(tabs[state.tab] ? state.tab : 'board');
+for (const b of buttons) b.onclick = () => show(b.dataset.tab);
+const asked = new URLSearchParams(location.search).get('tab'); // from a home screen shortcut
+show(tabs[asked] ? asked : tabs[state.tab] ? state.tab : 'board');
 
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) tabs[current].hide?.();
-  else tabs[current].show?.();
+  if (document.hidden) { tabs[current].hide(); rest(); } else { wake(); tabs[current].show?.(); }
 });
 
 const gear = document.getElementById('gear');
@@ -36,32 +36,42 @@ gear.append(icon('gear'));
 gear.onclick = openSettings;
 
 function openSettings() {
+  tabs[current].hide(); // nothing sounds behind the sheet
   const s = state.settings;
-  const offsetText = () => (s.tapOffsetMs ? signed(s.tapOffsetMs) + ' ms' : 'Not set');
-  const offEl = h('span', { class: 'muted' }, offsetText());
-  const calHost = h('div', { class: 'cal-host' });
+  let measuring = null;
+  const lagEl = h('span', { class: 'muted' }), host = h('div', { class: 'cal-host' });
+  const showLag = () => { lagEl.textContent = s.tap ? s.tap.ms + ' ms' : 'Not measured'; };
+  showLag();
   const calBtn = h('button', { class: 'btn', onClick: () => {
     calBtn.disabled = true;
-    rhythm.calibrate(calHost, (ms) => {
+    measuring = rhythm.calibrate(host, (lag) => {
+      measuring = null;
       calBtn.disabled = false;
-      calHost.replaceChildren();
-      if (ms != null) { s.tapOffsetMs = ms; save(); offEl.textContent = offsetText(); }
-      else offEl.textContent = 'Try again';
+      host.replaceChildren();
+      if (lag === 'unsteady') lagEl.textContent = 'Not steady enough';
+      else if (lag) { s.tap = { ms: lag.ms }; save(); showLag(); }
     });
-  } }, 'Calibrate');
-  const body = h('div', {},
-    field('A4', stepper(s.a4, { min: 430, max: 446, fmt: (v) => v + ' Hz' }, (v) => { s.a4 = v; save(); })),
+  } }, 'Measure');
+  openSheet('Settings', h('div', {},
+    field('A4', stepper(s.a4, { min: 430, max: 446, fmt: (v) => v + ' Hz', labels: ['Lower', 'Higher'] }, (v) => { s.a4 = v; save(); })),
     field('Vibrate on the beat', toggle(s.haptics, (v) => { s.haptics = v; save(); }, 'Vibrate on the beat')),
-    field('Tap timing', offEl, calBtn),
-    calHost,
-    field('Progress', h('button', { class: 'btn', onClick: () => {
-      if (confirm('Clear all scores and progress? Settings stay.')) { resetProgress(); location.reload(); }
-    } }, 'Clear')),
+    field('Tap lag', lagEl, calBtn),
+    host,
+    field('Scores', h('button', { class: 'btn', onClick: () => { if (confirm('Clear all scores? Settings stay.')) resetProgress(); } }, 'Clear')),
     h('p', { class: 'about' }, 'Pureza Pocket ' + VERSION + ' · notation font Bravura (SIL OFL)'),
-  );
-  openSheet('Settings', body);
+  ), () => { measuring?.cancel(); tabs[current].show?.(); });
 }
 
-if ('serviceWorker' in navigator && !['localhost', '127.0.0.1'].includes(location.hostname)) {
-  navigator.serviceWorker.register('sw.js');
+// Offline copy. A new version downloads in the background and takes over when the app is next out of sight.
+const sw = navigator.serviceWorker;
+if (sw && !['localhost', '127.0.0.1'].includes(location.hostname)) {
+  let had = !!sw.controller;
+  sw.addEventListener('controllerchange', () => { if (had) location.reload(); had = true; });
+  sw.register('sw.js', { updateViaCache: 'none' }).then((reg) => {
+    reg.active?.postMessage('repair');
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) reg.waiting?.postMessage('take-over');
+      else reg.update().catch(() => { /* offline */ });
+    });
+  }).catch(() => { /* it still runs, online */ });
 }

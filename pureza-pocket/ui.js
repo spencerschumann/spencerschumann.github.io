@@ -44,28 +44,28 @@ export function chips(items, selected, onChange) {
   return el;
 }
 
-export function stepper(value, { min, max, step = 1, fmt = (v) => v }, onChange) {
+/** − value +, repeating while held. labels: what the two buttons do. */
+export function stepper(value, { min, max, step = 1, fmt = (v) => v, labels = ['Slower', 'Faster'] }, onChange) {
   const out = h('span', { class: 'step-val' }, fmt(value));
   const set = (v) => {
     value = Math.max(min, Math.min(max, v));
     out.textContent = fmt(value);
     onChange(value);
   };
-  let timer;
+  let timer = 0;
+  const stop = () => clearInterval(timer);
   const btn = (d, label) => h('button', {
     class: 'step-btn', 'aria-label': label,
     onPointerdown: () => {
+      stop();
       set(value + d);
       let n = 0;
-      timer = setInterval(() => set(value + d * (++n > 8 ? 5 : 1)), 180);
+      timer = setInterval(() => { if (++n > 2) set(value + d * (n > 12 ? 5 : 1)); }, 130);
     },
-    onPointerup: () => clearInterval(timer),
-    onPointerleave: () => clearInterval(timer),
-    onPointercancel: () => clearInterval(timer),
+    onPointerup: stop, onPointerleave: stop, onPointercancel: stop,
+    onKeydown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); set(value + d); } },
   }, d < 0 ? '−' : '+');
-  const el = h('div', { class: 'stepper' }, btn(-step, 'Slower'), out, btn(step, 'Faster'));
-  el.set = (v) => { value = v; out.textContent = fmt(v); };
-  return el;
+  return h('div', { class: 'stepper' }, btn(-step, labels[0]), out, btn(step, labels[1]));
 }
 
 export function select(items, value, onChange, label) {
@@ -83,15 +83,17 @@ export function toggle(on, onChange, label) {
 export const field = (label, ...controls) =>
   h('div', { class: 'field' }, h('span', { class: 'field-label' }, label), h('div', { class: 'field-ctl' }, ...controls));
 
-/** A bottom sheet. Returns a close function. */
+/** A bottom sheet; Back, Escape and a tap outside close it. Returns a close function. */
 export function openSheet(title, body, onClose) {
-  const close = () => { back.remove(); onClose?.(); };
-  const back = h('div', { class: 'sheet-back', onClick: (e) => { if (e.target === back) close(); } },
-    h('div', { class: 'sheet', role: 'dialog', 'aria-label': title },
+  const close = () => dlg.close();
+  const dlg = h('dialog', { class: 'sheet', 'aria-label': title, onClick: (e) => { if (e.target === dlg) close(); } },
+    h('div', { class: 'sheet-in' },
       h('div', { class: 'sheet-head' }, h('h2', {}, title),
         h('button', { class: 'icon', 'aria-label': 'Close', onClick: close }, icon('close'))),
       body));
-  document.body.append(back);
+  dlg.addEventListener('close', () => { dlg.remove(); onClose?.(); });
+  document.body.append(dlg);
+  dlg.showModal();
   return close;
 }
 
@@ -104,7 +106,6 @@ const ICONS = {
   next: '<path d="M5 12h14M13 6l6 6-6 6"/>',
   refresh: '<path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v4h-4"/>',
   stop: '<rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/>',
-  eye: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',
 };
 export function icon(name, size = 22) {
   const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
