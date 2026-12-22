@@ -1,13 +1,14 @@
 // Pokes at everything at random, looking for errors, nonsense on the screen and things that don't fit.
-// node tests/random.mjs [steps] [seed]
+// node tests/random.mjs [phone | small] [steps] [seed]
 import { serve, launch, sleep, check, PHONE } from './rig.mjs';
 
-const steps = +(process.argv[2] || 400), first = +(process.argv[3] || Date.now() % 100000);
+const [, , only, steps = 400, first = Date.now() % 100000] = process.argv;
 const s = await serve();
 const b = await launch();
 try {
-  for (const [k, size] of [PHONE, { width: 360, height: 640 }].entries()) {
-    let seed = first + k;
+  for (const [k, [name, size]] of Object.entries({ phone: PHONE, small: { width: 360, height: 640 } }).entries()) {
+    if (only && only !== name) continue;
+    let seed = +first + k;
     const rnd = () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; };
     const p = await b.page({ size, dark: k === 1 });
     await p.goto(s.url());
@@ -38,7 +39,7 @@ try {
       wide = await p.eval(`[...document.querySelectorAll('main *, dialog *')].filter((e) => e.checkVisibility() && !e.closest('svg') && (e.getBoundingClientRect().right > innerWidth + 1 || (/^(BUTTON|SELECT|SPAN)$/.test(e.tagName) && e.clientWidth && e.scrollWidth > e.clientWidth + 1))).map((e) => e.className || e.textContent)[0]`);
     }
     const trail = (x) => (x ? x + ', after: ' + did.slice(-10).join(' > ') : '');
-    check(`${did.length} random actions at ${size.width}×${size.height}, seed ${first + k}: no errors`, !p.errors.length, trail(p.errors[0]));
+    check(`${did.length} random actions at ${size.width}×${size.height}, seed ${+first + k}: no errors`, !p.errors.length, trail(p.errors[0]));
     check('nothing senseless on the screen', !odd, trail(odd));
     check('nothing cut off or off the side', !wide, trail(wide));
     await p.eval(`document.querySelector('dialog')?.close(); Object.defineProperty(document, 'hidden', { get: () => true }); document.dispatchEvent(new Event('visibilitychange'))`);

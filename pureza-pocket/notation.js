@@ -63,7 +63,7 @@ const SIGNS = {
   bass: { sharps: [24, 21, 25, 22, 19, 23, 20], flats: [20, 23, 19, 22, 18, 21, 17] },
   tenor: { sharps: [24, 28, 25, 29, 26, 30, 27], flats: [27, 30, 26, 29, 25, 28, 24] },
 };
-const ACCS = { '-1': 'accFlat', 0: 'accNatural', 1: 'accSharp' };
+const ACCS = { '-1': 'accFlat', 0: 'accNatural', 1: 'accSharp', 2: 'accDoubleSharp' };
 
 /**
  * A line of notes without rhythm, in the key with `fifths` sharps (flats if negative).

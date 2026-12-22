@@ -53,6 +53,18 @@ try {
   await p.lift(1); await sleep(100);
   check('a finger down since before the note is no answer to it', (await said()) === '' && (await target()).n !== t.n);
 
+  let there = null;
+  for (let k = 0; k < 60 && !there; k++) { // a note that this part of the strings has twice
+    await p.reload();
+    t = await target();
+    there = t.s >= 8 && t.si < 3 ? [t.si + 1, t.s - 7] : t.s <= 3 && t.si > 0 ? [t.si - 1, t.s + 7] : null;
+  }
+  const tries = await p.eval('__board().recent.read.length');
+  await play(...there, 350);
+  check('the right note on another string is told apart', /, wrong string$/.test(await said()), await said());
+  await play(t.si, t.s, 350);
+  check('and is not a try', / [−+]?[0-2]¢$/.test(await said()) && (await p.eval('__board().recent.read.length')) === tries + 1, await said());
+
   // ---------- sound: one note for each string
   await p.tapText('Free');
   await p.press(1, ...(await spot(1, 2))); await sleep(120);
@@ -110,5 +122,21 @@ try {
   await p.press(1, ...(await spot(2, 8))); await sleep(200); await glide(2, 8, 3.5, 500); await glide(2, 3.5, 5, 250); await sleep(260); await glide(2, 5, 4, 150); await sleep(260); await glide(2, 4, 2, 200); await sleep(260); await p.lift(1); await sleep(60);
   await play(2, 0, 150);
   check('sliding past a note in search of it does not', (await said()) === 'In tune', await said());
-  check('no errors', !p.errors.length, p.errors.join('\n'));
+
+  // ---------- every choice there is: a stored one that fails would fail at every start
+  await p.tapOn('[aria-label="Fingerboard options"]'); await sleep(200);
+  const [choices, bad] = await p.eval(`(() => {
+    const list = (label) => document.querySelector('dialog select[aria-label="' + label + '"]'), bad = [];
+    const set = (label, v) => { const e = list(label); e.value = v; e.dispatchEvent(new Event('change', { bubbles: true })); };
+    const all = (label) => [...list(label).options].map((o) => o.value);
+    let n = 0;
+    for (const where of all('Where on the strings')) { set('Where on the strings', where);
+      for (const tune of all('Tune')) { set('Tune', tune);
+        for (const key of all('Key')) { set('Key', key); n++;
+          try { if (document.querySelectorAll('.fb-line .ev').length !== __board().line.notes.length) throw 0; } catch { bad.push(where + ' ' + tune + ' ' + key); } } } }
+    return [n, bad];
+  })()`);
+  check('every tune, in every key and region, comes up', choices > 600 && !bad.length, choices + ' tried ' + bad.slice(0, 5).join(', '));
+  await p.escape();
+  check('no errors', !p.errors.length, p.errors.slice(0, 3).join('\n'));
 } finally { s.close(); await b.close(); }

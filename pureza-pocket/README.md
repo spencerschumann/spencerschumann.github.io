@@ -43,6 +43,6 @@ Serve this folder with any static server. From `cello-trainer`, use launch confi
 | `fingerboard.js`, `rhythm.js`, `ear.js` | One screen each |
 | `app.js`, `ui.js`, `store.js`, `sw.js` | Shell, controls, storage, offline copy |
 
-Tests: `node tests/all.mjs`. They drive the app in a separate Chrome with real touches; `node tests/logic.mjs` needs no browser.
+Tests: `node tests/all.mjs`, about a minute (Node 22 or later). They drive the app with real touches, each in a Chrome of its own; `node tests/logic.mjs` needs no browser.
 
 Release: bump `VERSION` in both `sw.js` and `app.js`, add any new file to the list in `sw.js`, then commit and push to `master`. Phones download it in the background and switch when the app is next out of sight.

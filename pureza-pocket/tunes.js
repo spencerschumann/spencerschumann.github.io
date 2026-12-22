@@ -15,7 +15,7 @@ export const TUNES = [
   { id: 'birthday', name: 'Happy Birthday', lines: ['5, 5, 6, 5, 1 7,', '5, 5, 6, 5, 2 1', '5, 5, 5 3 1 7, 6,', '4 4 3 1 2 1'] },
   { id: 'grace', name: 'Amazing Grace', lines: ['5, 1 3 1 3 2 1 6, 5,', '5, 1 3 1 3 2 5', '3 5 3 1 3 2 1 6, 5,', '5, 1 3 1 3 2 1'] },
   { id: 'danny', name: 'Londonderry Air', lines: ['7, 1 2 3 2 3 6', '5 3 2 1 6,', '1 3 4 5 6 5 3 1 3 2', '7, 1 2 3 2 3 6', '5 3 2 1 6,', '7, 1 2 3 4 3 2 1 2 1'] },
-  { id: 'greensleeves', name: 'Greensleeves', minor: true, lines: ['1 3 4 5 6 5', '4 2 7, 1 2', '3 1 1 #7, 1 2 #7, 5,', '1 3 4 5 6 5', '4 2 7, 1 2', '3 2 1 #7, #6, #7, 1', '7 7 6 5 4 2 7, 1 2', '3 2 1 #7, #6, #7, 1'] },
+  { id: 'greensleeves', name: 'Greensleeves', minor: true, lines: ['1 3 4 5 6 5', '4 2 7, 1 2', '3 1 1 #7, 1 2 #7, 5,', '1 3 4 5 6 5', '4 2 7, 1 2', '3 2 1 #7, #6, #7, 1', '7 7 #6 5 4 2 7, 1 2', '3 2 1 #7, #6, #7, 1'] },
   { id: 'largo', name: 'New World Largo', lines: ['3 5 5 3 2 1', '2 3 5 3 2', '3 5 5 3 2 1', '2 3 2 1 1', "6 1' 1' 7 5 6", "6 1' 7 5 6"] },
   { id: 'swan', name: 'The Swan (opening)', lines: ["1' 7 3 6 5 1 2 3 4"] },
   { id: 'bach', name: 'Bach Prelude (opening)', lines: ['1, 5, 3 2 3 5, 3 5,', '1, 6, 4 3 4 6, 4 6,', '1, 7, 4 3 4 7, 4 7,'] },

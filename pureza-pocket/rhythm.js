@@ -16,7 +16,7 @@ const S = state.rhythm;
 /**
  * Once sound is on, `makePlan(t0)` gives the plan with its first beat at audio time t0:
  * { beats: [{ t, accent, sub, audible }], notes: [{ t, dur }], end }.
- * Calls onFrame(audio time being heard) every frame and onDone(taps) at the end, or onDone(null) if stopped.
+ * Calls onFrame(audio time being heard) every frame and onDone(taps) at the end, or onDone(null, byPlayer) if stopped.
  * Taps are { t, up } with the phone's lag taken off, unless `raw`. Returns { cancel }.
  */
 function perform(makePlan, pad, { onFrame, onDone, raw = false }) {
@@ -33,7 +33,7 @@ function perform(makePlan, pad, { onFrame, onDone, raw = false }) {
     if (tp) tp.up = perfToCtx(e.timeStamp) - lag;
     if (!taps.some((x) => x.up == null)) pad.classList.remove('down');
   };
-  const finish = (stopped) => {
+  const finish = (stopped, byPlayer) => {
     if (done) return;
     done = true;
     cancelAnimationFrame(raf);
@@ -44,7 +44,7 @@ function perform(makePlan, pad, { onFrame, onDone, raw = false }) {
     window.removeEventListener('pointercancel', lift);
     pad.classList.remove('down');
     keepAwake(false);
-    onDone(stopped ? null : taps);
+    onDone(stopped ? null : taps, byPlayer);
   };
   keepAwake(true);
   ready().then((c) => {
@@ -65,7 +65,7 @@ function perform(makePlan, pad, { onFrame, onDone, raw = false }) {
     };
     raf = requestAnimationFrame(tick);
   });
-  return { cancel: () => finish(true) };
+  return { cancel: (byPlayer = false) => finish(true, byPlayer) };
 }
 
 function beatsFor(t0, bars, m, spb, audible, sub = false) {
@@ -141,7 +141,7 @@ function render() {
 function runPad() {
   const word = h('div', { class: 'phase' }), count = h('div', { class: 'count' });
   padIn.replaceChildren(word, count);
-  const stop = () => running?.cancel(); // on the press: with another finger on the pad there would be no click
+  const stop = () => running?.cancel(true); // on the press: with another finger on the pad there would be no click
   pad.append(h('button', { class: 'icon stop', 'aria-label': 'Stop', onPointerdown: stop, onClick: stop }, icon('stop')));
   return { word, count };
 }
@@ -251,7 +251,7 @@ function pulseChart(points) {
 
 /* ---------- the phone's lag ---------- */
 
-/** Tap along with 14 clicks in `padEl`. Calls back with { ms, spread }, 'unsteady', or null if stopped. */
+/** Tap along with 14 clicks in `padEl`. Calls back with { ms, spread }, 'unsteady', or (null, byPlayer) if stopped. */
 function measureLag(padEl, word, count, onDone) {
   const spb = 0.75;
   let clicks;
@@ -262,20 +262,20 @@ function measureLag(padEl, word, count, onDone) {
   }, padEl, {
     raw: true,
     onFrame: (now) => { count.textContent = clicks.filter((t) => t > now).length || ''; },
-    onDone: (taps) => onDone(taps && (steadyLag(taps.map((x) => x.t), clicks.slice(3), spb) || 'unsteady')),
+    onDone: (taps, byPlayer) => onDone(taps && (steadyLag(taps.map((x) => x.t), clicks.slice(3), spb) || 'unsteady'), byPlayer),
   });
 }
 
-/** Before the first run: measure the phone's lag, so that "late" means late. Stopping it goes on without. */
+/** Before the first run: measure the phone's lag, so that "late" means late. Stop goes on without; leaving asks again. */
 function firstTaps() {
   result = null; note = '';
   running = { cancel() {} };
   render();
   const { word, count } = runPad();
-  running = measureLag(pad, word, count, (lag) => {
+  running = measureLag(pad, word, count, (lag, byPlayer) => {
     running = null;
     if (lag === 'unsteady') note = 'Not steady enough. Once more?';
-    else { state.settings.tap = { ms: lag ? lag.ms : 0 }; note = lag ? `Phone’s lag measured: ${lag.ms} ms` : ''; save(); }
+    else if (lag || byPlayer) { state.settings.tap = { ms: lag ? lag.ms : 0 }; note = lag ? `Phone’s lag measured: ${lag.ms} ms` : ''; save(); }
     render();
   });
 }

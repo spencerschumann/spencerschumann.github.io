@@ -3,7 +3,7 @@ import * as N from '../notes.js';
 import * as T from '../tunes.js';
 import * as R from '../patterns.js';
 import * as J from '../timing.js';
-import { CLEFS, scoreClef } from '../notation.js';
+import { CLEFS, scoreClef, noteSvg, lineSvg, rhythmSvg } from '../notation.js';
 import { readFile } from 'node:fs/promises';
 import { check } from './rig.mjs';
 
@@ -107,6 +107,18 @@ check('key signatures', sig(N.fifthsOf(9, false)) === 'F# C# G#' && sig(N.fifths
   }
   check('every tune can be played in every region of the strings', !never.length, never.join(', '));
   check('and stays near the staff', furthest <= 8, (furthest / 2) + ' ledger lines at most');
+}
+
+/* ---------- engraving ---------- */
+{
+  const bad = new Set(), clefs = Object.keys(CLEFS);
+  const draw = (what, f) => { try { if (/NaN|undefined/.test(f())) bad.add(what); } catch { bad.add(what); } };
+  for (const tune of T.TUNES) for (let pc = 0; pc < 12; pc++) for (const clef of clefs) tune.lines.forEach((_, k) => {
+    draw(`${tune.name} in ${N.keyName(pc, tune.minor)}`, () => lineSvg(T.buildLine(tune, k, 48 + pc), clef, N.fifthsOf(pc, tune.minor), 0));
+  });
+  for (let m = 36; m <= 77; m++) for (const flat of [false, true]) for (const clef of clefs) draw(N.nameOf(N.spell(m, flat)), () => noteSvg(N.spell(m, flat), clef));
+  for (const meter of Object.keys(R.METERS)) for (const [level] of R.LEVELS) for (const bars of [1, 2, 4]) for (let n = 0; n < 20; n++) draw(`level ${level} in ${meter}`, () => rhythmSvg(R.generate({ level, meter, bars }), R.METERS[meter]));
+  check('everything can be drawn: tunes in every key, all notes, all kinds of rhythm', !bad.size, [...bad].join(', '));
 }
 
 /* ---------- what a line of notes says ---------- */

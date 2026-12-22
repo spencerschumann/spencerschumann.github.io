@@ -7,7 +7,13 @@ const FILES = [
   './patterns.js', './rhythm.js', './store.js', './timing.js', './tunes.js', './ui.js', './util.js',
   './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png',
 ];
-const fill = async () => (await caches.open(VERSION)).addAll(FILES.map((f) => new Request(f, { cache: 'reload' })));
+/** Fetch everything under names of this release's own: under the plain ones the host may serve the last release for a while. */
+async function fill() {
+  const got = await Promise.all(FILES.map((f) => fetch(f + '?' + VERSION, { cache: 'reload' })));
+  if (got.some((r) => !r.ok)) throw new Error('Incomplete');
+  const cache = await caches.open(VERSION);
+  await Promise.all(got.map((r, i) => cache.put(FILES[i], r)));
+}
 
 self.addEventListener('install', (e) => e.waitUntil(fill()));
 
@@ -29,6 +35,6 @@ self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET' || !e.request.url.startsWith(self.registration.scope)) return;
   e.respondWith((async () => {
     const cache = await caches.open(VERSION);
-    return (await cache.match(e.request, { ignoreSearch: true })) ?? fetch(e.request);
+    return (await cache.match(e.request, { ignoreSearch: true, ignoreVary: true })) ?? fetch(e.request);
   })());
 });

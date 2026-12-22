@@ -168,6 +168,13 @@ function playTarget() {
 /** A finger has settled on pitch `m` on string `si` and lifted. */
 function answer(m, si) {
   const t = target, cents = Math.round((m - t.ref) * 100), a = Math.abs(cents);
+  if (si !== t.string && a <= 100) { // the right note, but not where it was asked for: no try at it yet
+    result = { text: nameOf(t.sp) + ', wrong string', cls: 'near' };
+    marks = [];
+    render();
+    repaint();
+    return;
+  }
   if (!t.tries++) { // the first try is the one that counts
     const key = t.string + ':' + t.s, was = S.notes[key];
     S.notes[key] = Math.min(100, was == null ? a : 0.65 * was + 0.35 * a);
@@ -180,7 +187,7 @@ function answer(m, si) {
   else {
     text = nameOf(t.sp) + ' ' + signed(cents) + '¢';
     const mm = STRING_MM * Math.abs(frac(m - STRINGS[si].midi) - frac(t.ref - STRINGS[si].midi));
-    if (a > GOOD_CENTS && si === t.string) text += ' · ' + Math.round(mm) + ' mm';
+    if (a > GOOD_CENTS) text += ' · ' + Math.round(mm) + ' mm';
   }
   result = { text, cls: centsClass(cents) };
   marks = [{ string: t.string, s: t.ref - STRINGS[t.string].midi, cls: 'want' }, { string: si, s: m - STRINGS[si].midi, cls: result.cls }];
@@ -236,7 +243,10 @@ function tuneNote(seg, m = settled(seg)) {
   if (Math.abs(off) > WRONG_CENTS) {
     if (seg.open || !seg.fresh) return; // an open string to check against, or a finger that was waiting underneath
     result = { text: 'Played ' + nameOf(spell(m, L.fifths < 0)), cls: 'bad' };
-    if (++n.tries >= 2) marks = shown().map((i) => ({ string: i, s: n.ref - STRINGS[i].midi, cls: 'want' })).filter((x) => x.s >= view().from && x.s <= view().to);
+    if (++n.tries >= 2) {
+      marks = shown().map((i) => ({ string: i, s: n.midi === STRINGS[i].midi ? 0 : n.ref - STRINGS[i].midi, cls: 'want' }))
+        .filter((x) => x.s === 0 || (x.s >= view().from && x.s <= view().to));
+    }
   } else {
     n.off = off;
     n.open = seg.open;
@@ -557,15 +567,22 @@ function draw() {
 
 /* ---------- options ---------- */
 
-const KEYS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
+const keys = (minor) => Array.from({ length: 12 }, (_, pc) => [pc, tonicName(pc, minor)]);
+/** A control to be made anew when another one changes what it should say. */
+function remade(make) {
+  let el = make();
+  return { el, again: () => { const was = el; el = make(); was.replaceWith(el); } };
+}
 
 function openOptions() {
   const inTune = S.mode === 'tune';
   const redo = () => { save(); enter(true); };
   const retune = () => { line = null; redo(); };
+  const key = remade(() => select([['any', 'Varies'], ...keys(tuneById(S.tune.id).minor)], S.tune.key, (v) => { S.tune.key = v === 'any' ? v : +v; retune(); }, 'Key'));
+  const tonic = remade(() => select(keys(S.minor), S.tonic, (v) => { S.tonic = +v; redo(); }, 'Drone note'));
   openSheet('Fingerboard', h('div', {},
-    inTune && field('Tune', select(TUNES.map((t) => [t.id, t.name]), S.tune.id, (v) => { S.tune.id = v; retune(); }, 'Tune')),
-    inTune && field('Key', select([['any', 'Varies'], ...KEYS.map((pc) => [pc, tonicName(pc, tuneById(S.tune.id).minor)])], S.tune.key, (v) => { S.tune.key = v === 'any' ? v : +v; retune(); }, 'Key')),
+    inTune && field('Tune', select(TUNES.map((t) => [t.id, t.name]), S.tune.id, (v) => { S.tune.id = v; retune(); key.again(); }, 'Tune')),
+    inTune && field('Key', key.el),
     field('Where', select(Object.entries(PLACES).map(([k, p]) => [k, p.label]), S.place, (v) => { S.place = v; retune(); }, 'Where on the strings')),
     !inTune && field('Strings', chips([3, 2, 1, 0].map((i) => [i, STRINGS[i].name]), shown(), (on) => { S.strings = STRINGS.map((_, i) => on.includes(i)); redo(); })),
     field('Clefs', chips([['bass', 'Bass'], ['tenor', 'Tenor'], ['treble', 'Treble']], clefsOn(), (on) => {
@@ -573,8 +590,7 @@ function openOptions() {
       redo();
     })),
     field('Board', segmented([['lines', 'Notes'], ['marks', 'Marks'], ['none', 'Bare']], S.guides[S.mode], (v) => { S.guides[S.mode] = v; save(); repaint(); }, 'small')),
-    !inTune && field('Drone',
-      select(KEYS.map((pc) => [pc, tonicName(pc, S.minor)]), S.tonic, (v) => { S.tonic = +v; redo(); }, 'Drone note'),
-      segmented([[false, 'Major'], [true, 'Minor']], S.minor, (v) => { S.minor = v; redo(); }, 'small')),
+    !inTune && field('Drone', tonic.el,
+      segmented([[false, 'Major'], [true, 'Minor']], S.minor, (v) => { S.minor = v; redo(); tonic.again(); }, 'small')),
   ));
 }

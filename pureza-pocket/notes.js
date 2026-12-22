@@ -59,7 +59,7 @@ export function spell(midi, preferFlat = false) {
   return spellAs(midi, li);
 }
 
-const ACC = { '-2': '𝄫', '-1': '♭', 0: '', 1: '♯', 2: '𝄪' };
+const ACC = { '-2': '♭♭', '-1': '♭', 0: '', 1: '♯', 2: '♯♯' }; // phones may lack the signs for the double ones
 export const nameOf = (sp, withOctave = true) => LETTERS[sp.letter] + ACC[sp.acc] + (withOctave ? sp.octave : '');
 
 /** Tonic spellings for the twelve keys (minor uses sharps for C♯, F♯, G♯). */

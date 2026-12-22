@@ -34,16 +34,19 @@ export async function copyApp(extra = {}) {
   return dir;
 }
 
-/** Serves a folder at /pureza-pocket/ with GitHub Pages' ten minutes of caching. Set `dir` or `down` on the fly. */
+/**
+ * Serves a folder at /pureza-pocket/ with GitHub Pages' ten minutes of caching. Can be set on the fly: `dir`, `down`, and
+ * `stale`, the folder that plain names still give after a release, as the host's own cache may.
+ */
 export async function serve(dir = APP) {
-  const s = { dir, down: false };
+  const s = { dir, stale: null, down: false };
   const server = http.createServer(async (req, res) => {
     if (s.down) { req.socket.destroy(); return; }
-    const { pathname } = new URL(req.url, 'http://x');
+    const { pathname, search } = new URL(req.url, 'http://x');
     const rel = pathname.startsWith('/pureza-pocket/') ? pathname.slice(15) || 'index.html' : null;
     try {
-      const body = await readFile(path.join(s.dir, rel));
-      res.writeHead(200, { 'content-type': TYPES[path.extname(rel)] || 'application/octet-stream', 'cache-control': 'max-age=600' });
+      const body = await readFile(path.join(s.stale && !search && rel !== 'sw.js' ? s.stale : s.dir, rel));
+      res.writeHead(200, { 'content-type': TYPES[path.extname(rel)] || 'application/octet-stream', 'cache-control': 'max-age=600', vary: 'Accept-Encoding' });
       res.end(body);
     } catch { res.writeHead(404); res.end(); }
   });

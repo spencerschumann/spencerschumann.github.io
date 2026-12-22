@@ -48,12 +48,12 @@ try {
   await p.goto(url);
   check('a damaged copy is put right', all === listed.length + 1 && await wait(async () => (await files()) === all), all + ' files');
 
-  s.dir = next;
+  s.stale = s.dir; s.dir = next; // the new worker is out, but the host still serves old copies of the rest
   await p.eval('__hide(true); __hide(false)'); // away and back
   check('a new version downloads', await wait(async () => (await worker(p)).waiting === 'installed'));
   check('and waits while the app is in use', (await shown(p)) === version);
   await p.eval('window.__same = true; __hide(true)');
-  check('then takes over out of sight', await wait(async () => !(await p.eval('window.__same')) && (await shown(p)) === '99.0.0'));
+  check('then takes over out of sight, all of it new', await wait(async () => !(await p.eval('window.__same')) && (await shown(p)) === '99.0.0'));
   check('it leaves its own copy and what belongs to other apps', (await caches(p)) === 'another-app,pocket-99.0.0' && (await p.eval(`localStorage['another-app']`)) === 'kept', await caches(p));
   check('no errors', !p.errors.length, p.errors.join('\n'));
 } finally { s.close(); await b.close(); }
