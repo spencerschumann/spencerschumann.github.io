@@ -24,6 +24,12 @@ export const signed = (n) => (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(n);
 /** 1 within `good`, falling in a line to 0 at twice `ok`: the credit Pureza gives. */
 export const credit = (err, good, ok) => { const a = Math.abs(err); return a <= good ? 1 : Math.max(0, 1 - (a - good) / (2 * ok - good)); };
 
+/**
+ * For a surface to play on: its touches are not gestures, except on its buttons. Otherwise a finger that lifts
+ * while sliding counts as a fling, and the browser takes the next tap, wherever it lands, for stopping it: no click.
+ */
+export const noGestures = (el) => el.addEventListener('touchstart', (e) => { if (!e.target.closest('button')) e.preventDefault(); }, { passive: false });
+
 let lock = null;
 /** Keep the screen on while something runs (no-op where unsupported). */
 export async function keepAwake(on) {

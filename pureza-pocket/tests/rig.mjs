@@ -100,12 +100,10 @@ async function page(browser, { size = PHONE, dark = false, inject = '' } = {}) {
   const { sessionId } = await browser.send('Target.attachToTarget', { targetId, flatten: true });
   const S = (method, params) => browser.send(method, params, sessionId);
   const p = { S, errors: [] };
-  let loaded = false;
   browser.on((d) => {
     if (d.sessionId !== sessionId) return;
     if (d.method === 'Runtime.exceptionThrown') p.errors.push(d.params.exceptionDetails.exception?.description || d.params.exceptionDetails.text);
     if (d.method === 'Page.javascriptDialogOpening') S('Page.handleJavaScriptDialog', { accept: true });
-    if (d.method === 'Page.loadEventFired') loaded = true;
   });
   for (const domain of ['Page', 'Runtime', 'Network']) await S(domain + '.enable');
   await S('Emulation.setDeviceMetricsOverride', { ...size, deviceScaleFactor: 2, mobile: true });
@@ -113,7 +111,15 @@ async function page(browser, { size = PHONE, dark = false, inject = '' } = {}) {
   await S('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: dark ? 'dark' : 'light' }] });
   await S('Page.addScriptToEvaluateOnNewDocument', { source: SPY + inject });
 
-  const settle = async (go) => { loaded = false; await go(); for (let i = 0; i < 100 && !loaded; i++) await sleep(50); await sleep(250); };
+  const settle = async (go) => {
+    await p.eval('window.__leaving = true'); // to tell the page being left from the one to come
+    await go();
+    for (let i = 0; i < 200; i++) {
+      if (await p.eval(`!window.__leaving && document.readyState === 'complete'`).catch(() => false)) return sleep(250);
+      await sleep(50);
+    }
+    throw new Error('The page did not load');
+  };
   p.goto = (url) => settle(() => S('Page.navigate', { url }));
   p.reload = () => settle(() => S('Page.reload', { ignoreCache: true }));
   p.close = () => browser.send('Target.closeTarget', { targetId });
@@ -144,6 +150,8 @@ async function page(browser, { size = PHONE, dark = false, inject = '' } = {}) {
   p.move = (id, x, y) => { down.set(id, [x, y]); return p.touch('touchMove', id, x, y); };
   p.lift = (id) => { const [x, y] = down.get(id); down.delete(id); return p.touch('touchEnd', id, x, y); };
   p.tap = async (x, y, ms = 40) => { await p.press(9, x, y); await sleep(ms); await p.lift(9); await sleep(60); };
+  /** A finger that lifts while still moving. */
+  p.flick = async (x, y) => { await p.press(1, x, y); await sleep(30); await p.move(1, x, y + 60); await sleep(30); await p.lift(1); };
   p.click = async (x, y) => { for (const type of ['mousePressed', 'mouseReleased']) await S('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: 1 }); };
   const at = (find) => p.eval(`(() => { const e = ${find}; if (!e) return null; const r = e.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; })()`);
   p.center = (selector) => at(`document.querySelector(${JSON.stringify(selector)})`);

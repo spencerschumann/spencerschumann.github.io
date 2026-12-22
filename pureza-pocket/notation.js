@@ -13,29 +13,29 @@ function g(name, x, y, cls = '', scale = 1) {
 }
 const gw = (name, scale = 1) => GLYPHS[name].w * K * scale;
 
-// bottom: step of the bottom line; origin: step where the clef glyph sits.
+// bottom: step of the bottom line; origin: step where the clef glyph sits; low: the lowest note it's used for,
+// since cello music goes back to a lower clef rather than write ledger lines below the tenor or treble staff.
 export const CLEFS = {
-  bass: { glyph: 'fClef', bottom: 18, origin: 24 }, // G2 … F3 line
-  tenor: { glyph: 'cClef', bottom: 22, origin: 28 }, // D3 … C4 on the 4th line
-  treble: { glyph: 'gClef', bottom: 30, origin: 32 }, // E4 … G4 line
+  bass: { glyph: 'fClef', bottom: 18, origin: 24, low: 14 }, // G2 … F3 line; from C2
+  tenor: { glyph: 'cClef', bottom: 22, origin: 28, low: 20 }, // D3 … C4 on the 4th line; from B2
+  treble: { glyph: 'gClef', bottom: 30, origin: 32, low: 28 }, // E4 … G4 line; from C4
 };
+/** Whether a score would write a note in this clef: up to three ledger lines above the staff, one below (bass: two). */
+export const suits = (step, clef) => step >= CLEFS[clef].low && step <= CLEFS[clef].bottom + 14;
 
 /** How many steps beyond the staff a clef leaves the furthest of these notes (2 per ledger line). */
 const beyond = (steps, clef) => Math.max(0, CLEFS[clef].bottom - Math.min(...steps), Math.max(...steps) - CLEFS[clef].bottom - 8);
 
-/**
- * A clef for notes at these staff steps: one of those switched on, with up to two ledger lines, or three;
- * past that, whichever a score would turn to.
- */
-export function clefFor(steps, on) {
-  for (const room of [4, 6]) {
-    const ok = on.filter((k) => beyond(steps, k) <= room);
-    if (ok.length) return pick(ok);
-  }
-  return scoreClef(steps, Object.keys(CLEFS));
-}
-/** The clef a score would use for these notes: the fewest ledger lines, bass before tenor before treble. */
+/** The clef with the fewest ledger lines for notes at these staff steps, bass before tenor before treble. */
 export const scoreClef = (steps, on) => on.reduce((a, k) => (beyond(steps, k) < beyond(steps, a) ? k : a));
+/**
+ * A clef for one note, of those switched on that suit it (or of all, if none does): any of them, for reading
+ * practice, though with three ledger lines only if need be; or always the plainest one.
+ */
+export function clefFor(step, on, plainest = false) {
+  const ok = on.filter((k) => suits(step, k)), easy = ok.filter((k) => beyond([step], k) <= 4);
+  return plainest || !ok.length ? scoreClef([step], ok.length ? ok : Object.keys(CLEFS)) : pick(easy.length ? easy : ok);
+}
 
 /** A whole note on a five-line staff. */
 export function noteSvg(sp, clef) {

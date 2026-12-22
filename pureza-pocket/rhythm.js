@@ -7,7 +7,7 @@ import { METERS, LEVELS, generate, onsets } from './patterns.js';
 import { judgeNotes, judgePulse, steadyLag } from './timing.js';
 import { ready, click, playNote, perfToCtx, heardNow, vibrateAt } from './audio.js';
 import { hz } from './notes.js';
-import { keepAwake } from './util.js';
+import { keepAwake, noGestures } from './util.js';
 
 const S = state.rhythm;
 
@@ -98,6 +98,7 @@ export function mount(el) {
   resultEl = h('div', { class: 'result' });
   padIn = h('div', { class: 'pad-in' });
   pad = h('div', { class: 'pad', onContextmenu: (e) => e.preventDefault() }, padIn);
+  noGestures(pad);
   el.append(
     h('div', { class: 'row' }, seg,
       h('button', { class: 'icon', 'aria-label': 'Rhythm options', onClick: openOptions }, icon('sliders'))),
@@ -284,6 +285,7 @@ function firstTaps() {
 export function calibrate(host, onDone) {
   const word = h('div', { class: 'phase' }), count = h('div', { class: 'count' });
   const padEl = h('div', { class: 'pad' }, h('div', { class: 'pad-in' }, word, count));
+  noGestures(padEl);
   host.replaceChildren(padEl);
   return measureLag(padEl, word, count, onDone);
 }

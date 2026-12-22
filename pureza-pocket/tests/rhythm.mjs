@@ -58,6 +58,15 @@ try {
       })()`);
       check('even in the first run after opening, it vibrates with every click', early.length === 12 && early.every((d) => d < 40), early.map(Math.round).join(' ') + ' ms ahead');
 
+      let lost = 0;
+      for (let k = 0; k < 5; k++) {
+        const was = await p.eval('JSON.stringify(__rhythm().bars)');
+        await p.flick(...(await padAt()));
+        await p.tapText('New');
+        if ((await p.eval('JSON.stringify(__rhythm().bars)')) === was) lost++;
+      }
+      check('a button right after a flick on the pad works', !lost, lost + ' of 5 lost');
+
       const entries = async () => { const o = onsets(await p.eval('__rhythm().bars'), '4/4'); return [o.filter((x) => x.prevRest).length, o.filter((x) => !x.prevRest).length]; };
       for (let k = 0; k < 60; k++) { const [after, others] = await entries(); if (after >= 2 && others >= 2) break; await p.tapText('New'); }
       r = await run({ err: (o) => (o.prevRest ? 0.075 : 0) });

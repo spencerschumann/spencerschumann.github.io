@@ -3,7 +3,7 @@ import * as N from '../notes.js';
 import * as T from '../tunes.js';
 import * as R from '../patterns.js';
 import * as J from '../timing.js';
-import { CLEFS, scoreClef, noteSvg, lineSvg, rhythmSvg } from '../notation.js';
+import { CLEFS, clefFor, scoreClef, suits, noteSvg, lineSvg, rhythmSvg } from '../notation.js';
 import { readFile } from 'node:fs/promises';
 import { check } from './rig.mjs';
 
@@ -119,6 +119,15 @@ check('key signatures', sig(N.fifthsOf(9, false)) === 'F# C# G#' && sig(N.fifths
   for (let m = 36; m <= 77; m++) for (const flat of [false, true]) for (const clef of clefs) draw(N.nameOf(N.spell(m, flat)), () => noteSvg(N.spell(m, flat), clef));
   for (const meter of Object.keys(R.METERS)) for (const [level] of R.LEVELS) for (const bars of [1, 2, 4]) for (let n = 0; n < 20; n++) draw(`level ${level} in ${meter}`, () => rhythmSvg(R.generate({ level, meter, bars }), R.METERS[meter]));
   check('everything can be drawn: tunes in every key, all notes, all kinds of rhythm', !bad.size, [...bad].join(', '));
+}
+
+{
+  const bad = [], sets = [['bass'], ['tenor'], ['treble'], ['bass', 'tenor'], ['tenor', 'treble'], ['bass', 'tenor', 'treble']];
+  for (let step = 14; step <= 37; step++) for (const on of sets) for (let n = 0; n < 12; n++) { // C2 to E5
+    const c = clefFor(step, on), plain = clefFor(step, on, true);
+    if (!suits(step, c) || plain !== clefFor(step, on, true) || (on.some((k) => suits(step, k)) && !(on.includes(c) && on.includes(plain)))) bad.push(step + ' ' + on);
+  }
+  check('a note comes in a clef that is switched on and that a score would use', !bad.length && clefFor(17, ['bass', 'tenor']) === 'bass' && clefFor(33, ['bass', 'tenor']) === 'tenor', [...new Set(bad)].join(', '));
 }
 
 /* ---------- what a line of notes says ---------- */

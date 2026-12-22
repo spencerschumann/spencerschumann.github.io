@@ -77,6 +77,19 @@ try {
   await p.shot('free');
   await p.lift(3); await p.lift(1); await sleep(1800);
   check('and all is quiet at the end', (await heard()).length === 0);
+  const clefs = [];
+  await p.press(1, ...(await spot(2, 1)));
+  for (let s = 1; s <= 10; s += 0.5) { await p.move(1, ...(await spot(2, s))); await sleep(25); clefs.push(await p.eval(`document.querySelector('.fb-staff path').getAttribute('d')`)); }
+  await p.lift(1);
+  check('sliding up a string, the clef changes once at most', clefs.filter((c, k) => k && c !== clefs[k - 1]).length <= 1);
+
+  let lost = 0;
+  for (const mode of ['Read', 'Free', 'Tune', 'Free', 'Read', 'Free']) {
+    await p.flick(...(await spot(1, 4)));
+    await p.tapText(mode);
+    if (!(await p.eval(`[...document.querySelectorAll('#tab-board [aria-checked=true]')].some((e) => e.textContent === '${mode}')`))) lost++;
+  }
+  check('a button right after a flick on a string works', !lost, lost + ' of 6 lost');
 
   // ---------- Match
   await p.tapText('Match'); await sleep(500);

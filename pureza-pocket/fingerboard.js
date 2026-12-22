@@ -6,10 +6,10 @@ import {
   STRINGS, MAJOR, MINOR, GOOD_CENTS, OK_CENTS, centsClass, STRING_MM, frac, semis, hz, pure, semisAbove,
   spell, spellAs, nameOf, tonicSpelling, tonicName, keyName, fifthsOf,
 } from './notes.js';
-import { noteSvg, lineSvg, clefFor, scoreClef } from './notation.js';
+import { noteSvg, lineSvg, clefFor, scoreClef, suits } from './notation.js';
 import { Voice, Drone, playNote, audio, canSound } from './audio.js';
 import { TUNES, tuneById, chooseTonic, buildLine, lineInsight } from './tunes.js';
-import { pickWeighted, median, signed } from './util.js';
+import { pickWeighted, median, signed, noGestures } from './util.js';
 
 const S = state.board;
 
@@ -82,6 +82,7 @@ export function mount(el) {
   canvas.addEventListener('pointerup', up);
   canvas.addEventListener('pointercancel', up);
   canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+  noGestures(canvas);
 }
 
 export function show() { visible = true; enter(true); }
@@ -141,7 +142,9 @@ function newTarget() {
       if (!S.drone || scale.includes(semisAbove(midi, S.tonic))) pool.push({ string: i, s, midi });
     }
   }
-  if (target && pool.some((c) => c.midi !== target.midi)) pool = pool.filter((c) => c.midi !== target.midi);
+  const prefer = (test) => { const some = pool.filter(test); if (some.length) pool = some; };
+  if (S.mode === 'read') prefer((c) => clefsOn().some((k) => [false, true].every((flat) => suits(spell(c.midi, flat).step, k))));
+  if (target) prefer((c) => c.midi !== target.midi);
   // Notes that have gone badly, or not been asked yet, come up more; high up, the upper strings do.
   const c = pickWeighted(pool, (x) => {
     const e = S.notes[x.string + ':' + x.s];
@@ -153,7 +156,7 @@ function newTarget() {
     sp = spellAs(c.midi, (tonicSpelling(S.tonic, S.minor).letter + deg) % 7);
     ref = pure(c.midi, S.tonic);
   } else sp = spell(c.midi, Math.random() < 0.5);
-  target = { ...c, n: ++serial, at: performance.now(), ref, sp, deg, clef: clefFor([sp.step], clefsOn()), tries: 0, done: false };
+  target = { ...c, n: ++serial, at: performance.now(), ref, sp, deg, clef: clefFor(sp.step, clefsOn()), tries: 0, done: false };
   if (S.mode === 'match' && canSound()) timer = setTimeout(playTarget, 250);
   render();
   repaint();
@@ -310,7 +313,7 @@ function renderFree() {
   if (free.n !== n) {
     const sp = S.drone ? inKey(n) : spell(n);
     free.n = n;
-    free.staff.innerHTML = noteSvg(sp, clefFor([sp.step], clefsOn()));
+    free.staff.innerHTML = noteSvg(sp, clefFor(sp.step, clefsOn(), true));
     free.name.textContent = nameOf(sp);
   }
   free.cents.textContent = signed(c) + '¢';
