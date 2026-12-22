@@ -1,11 +1,13 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport"
         content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
     <title>Pixelogic PCB - Pixel Logic Simulator</title>
+    <meta name="description"
+        content="A puzzle game of building logic on a circuit board, from one wire and one switch up to adders, registers and counters.">
 
     <!-- PWA -->
     <link rel="manifest" href="manifest.webmanifest">
@@ -21,8 +23,8 @@
     <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
     <link rel="icon" type="image/png" sizes="64x64" href="favicon-64.png">
 
-  <script type="module" crossorigin src="./assets/index-CQ_3bk1J.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-CVW1bQMw.css">
+  <script type="module" crossorigin src="./assets/index-BdEtNJgD.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-BnAOZMdh.css">
 </head>
 
 <body>
@@ -67,7 +69,7 @@
                     <button class="tool-btn swatch-tool" data-tool="neg" data-key="4" title="&minus;V source (4)"
                         style="--swatch:#000000">&minus;V</button>
                     <button class="tool-btn swatch-tool" data-tool="pos" data-key="5" title="+V source (5)"
-                        style="--swatch:#ffffff">+V</button>
+                        style="--swatch:#e6b800">+V</button>
                     <button class="tool-btn swatch-tool" data-tool="led" data-key="6" title="LED output (6)"
                         style="--swatch:#ff2a2a">LED</button>
                     <button class="tool-btn swatch-tool" data-tool="toggle" data-key="7" title="Toggle switch input (7)"
@@ -113,7 +115,7 @@
                 <!-- Canvas overlays: these float over the drawing instead of
                      each taking a permanent slice of the chrome. -->
                 <div id="cellInfo" class="cell-info"></div>
-                <div id="saveStatus" class="save-status"></div>
+                <div id="saveStatus" class="save-status" role="status"></div>
 
                 <!-- The part in hand: turn it, flip it, and — for a part
                      that repeats — how many copies go down this time. -->
