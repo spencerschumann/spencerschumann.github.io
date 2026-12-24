@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#17161a);--ink:light-dark(#1a181f,#f2f0f5);--soft:light-dark(#625e6b,#aaa5b4);--line:light-dark(#8b8794,#77727f);
---head:light-dark(#dfdae8,#383442);--hover:light-dark(#e7e3ee,#302d38);--rule:light-dark(#d9d5e1,#3b3843);--two:light-dark(#7b3fe4,#a97bff);--dis:light-dark(#d1308f,#ff70bf);--bra:light-dark(#008a94,#35c4cf);--ok:light-dark(#0b7a53,#4fd6a0);--no:light-dark(#b3123f,#ff7d9c);--card:light-dark(#f3f1f6,#24222a)}
+--head:light-dark(#dfdae8,#383442);--hover:light-dark(#e7e3ee,#302d38);--rule:light-dark(#d9d5e1,#3b3843);--two:light-dark(#5d5690,#b0a8dd);--dis:light-dark(#8f4f74,#dba3c2);--bra:light-dark(#35706f,#8cc4c0);--ok:light-dark(#0b7a53,#4fd6a0);--no:light-dark(#b3123f,#ff7d9c);--card:light-dark(#f3f1f6,#24222a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -33,26 +33,30 @@ svg.cube{display:block;width:100%;height:auto}
 .opp{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center;color:var(--soft);margin:16px 0 0}
 .opp i{display:inline-block;width:18px;height:18px;border-radius:4px;border:1.5px solid #111;vertical-align:-3px;margin-right:3px}
 #mapbox{container-type:inline-size}
-#map{--lane:36px;--gap:6px;--pad:16px;--tab:34px;--cube:calc((100cqw - var(--lane))/5 - 2*var(--pad));position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr)) var(--lane);grid-template-rows:var(--tab) repeat(11,auto)}
+#map{--lane:34px;--gap:6px;--tab:34px;--cube:calc((100cqw - var(--lane) - 28.75*var(--gap))/5);position:relative;display:grid;
+grid-template-columns:calc(3.5*var(--gap)) var(--cube) calc(6.5*var(--gap)) var(--cube) calc(4.5*var(--gap)) var(--cube) calc(4.5*var(--gap)) var(--cube) calc(4.5*var(--gap)) var(--cube) calc(5.25*var(--gap)) var(--lane);
+grid-template-rows:calc(var(--tab) - 4px) calc(4*var(--gap)) auto calc(7*var(--gap)) auto calc(2*var(--gap)) auto calc(5*var(--gap)) auto calc(3.5*var(--gap)) auto calc(3.5*var(--gap)) auto calc(4.5*var(--gap)) minmax(106px,auto) calc(7*var(--gap)) auto calc(2*var(--gap)) auto calc(5*var(--gap)) auto calc(4*var(--gap)) auto calc(2*var(--gap))}
 #regions{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}
 #regions path{stroke-width:1.5}
-#regions .row{fill:light-dark(#1a181f,#fff);fill-opacity:.07;stroke:light-dark(#3d3947,#d6d1df)}
+#regions .row{fill:light-dark(#1a181f,#fff);fill-opacity:.05;stroke:light-dark(#3d3947,#d6d1df)}
 #regions .dis{fill:var(--dis);stroke:var(--dis)}#regions .two{fill:var(--two);stroke:var(--two)}#regions .bra{fill:var(--bra);stroke:var(--bra)}
-#regions .dis,#regions .two,#regions .bra{fill-opacity:.16}
+#regions .dis,#regions .two,#regions .bra{fill-opacity:.07}
+#regions .texture{opacity:.38}#dots{fill:var(--dis)}#hatch path{stroke:var(--two)}#counter path{stroke:var(--bra)}#regions pattern path{stroke-width:1}
 .tab{position:absolute;border:0;min-height:0;padding:0;font-weight:800;font-size:16px;line-height:1.1;color:var(--bg);white-space:nowrap;display:grid;place-items:center;z-index:2}
 .tab.row{background:light-dark(#3d3947,#d6d1df)}.tab.dis{background:var(--dis)}.tab.two{background:var(--two)}.tab.bra{background:var(--bra)}
 .tab.top{height:calc(var(--tab) - 4px);border-radius:12px 12px 0 0}.tab.bottom{height:calc(var(--tab) - 4px);border-radius:0 0 12px 12px}.tab.right{border-radius:0 12px 12px 0}
 .tab.right span{writing-mode:vertical-rl}
-.cell{position:relative;z-index:1;margin:var(--pad) calc(var(--pad)/2);padding:0;border:0;background:none;min-height:0;display:flex;flex-wrap:wrap;gap:8px var(--pad);justify-content:center;align-content:center;font-size:15px;line-height:1.25;font-weight:600}
-.cell figure{margin:0;width:var(--cube)}
-.cell small,.twice{font-weight:400;font-size:13px;color:var(--soft)}.cell small{display:block}.twice{width:100%}
+.cell{position:relative;z-index:1;margin:0;padding:0;border:0;background:none;min-height:0;display:flex;flex-wrap:wrap;gap:8px 0;justify-content:space-between;align-content:center;font-size:15px;line-height:1.25;font-weight:600}
+.cell figure{margin:0;width:var(--cube)}.cell figure:only-of-type{margin-inline:auto}
+.cell,.twice{text-shadow:0 0 2px var(--bg),0 0 2px var(--bg),0 0 3px var(--bg),0 0 4px var(--bg)}
+.cell small,.twice{font-weight:400;font-size:13px;color:var(--soft)}.cell small{display:block}.twice{width:calc(100% + 12px);margin-inline:-6px;white-space:nowrap}
 @media(hover:hover){.cell:hover{background:light-dark(#ffffffb0,#00000060)}#legend button:hover{background:var(--hover)}.tab:hover{text-decoration:underline}}
 #shapes{display:flex;flex-wrap:wrap;gap:16px;margin:14px 0}#shapes figure{margin:0;width:140px;text-align:center;font-size:14px}
 @media(max-width:900px){#chart{grid-template-columns:minmax(0,660px)}#side{position:static}
 #legend{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}#legend h2{grid-column:1/-1}#legend button+h2{grid-column:span 2;margin:0;align-self:center;text-align:right;padding-right:8px}
 #legend button{display:block;padding:8px 4px;font-size:14px;text-align:center}#legend button{display:flex;flex-direction:column;justify-content:flex-start;align-items:center;gap:5px}.opp{margin:10px 0 8px}}
-@media(max-width:560px){#legend button{font-size:12px;padding:8px 3px 7px}#map{--lane:30px;--gap:4px;--pad:12px;--tab:30px}.tab{font-size:15px}.cell{gap:5px var(--pad);font-size:14px}#chart{margin-inline:-6px}}
-@media(max-width:379px){.twice{font-size:11px}.tab{font-size:13px}#legend button{font-size:11px}}
+@media(max-width:560px){#legend button{font-size:12px;padding:8px 3px 7px}#map{--lane:28px;--gap:4px;--tab:30px}.tab{font-size:15px}.cell{gap:5px 0;font-size:14px}#chart{margin-inline:-6px}}
+@media(max-width:379px){#map{--gap:3.4px}.twice{font-size:11px}.tab{font-size:13px}#legend button{font-size:11px}}
 
 dialog{border:0;border-radius:18px;background:var(--bg);color:var(--ink);width:min(720px,calc(100vw - 24px));max-height:calc(100vh - 32px);padding:22px;box-shadow:0 20px 70px #0008}
 dialog::backdrop{background:#0009}
@@ -218,16 +222,16 @@ const CELLS = [["near-bookends + near-bookends",1,0,1,1],["bent headlights + nea
   ["3-bar + 3-bar",0,6,1,1],["2-bar + near-bookends",1,6,1,1],["2-bar + 2-bar",2,6,2,1],["2-bar + bent headlights",4,6,1,1],
   ["2-bar + 3-bar",0,7,1,2],["2-bar + bookends",1,7,2,1],["2-bar + 2-bar + bookends",1,8,2,1],["bent headlights + bookends",3,7,2,1],["bent headlights + bent headlights + bookends",3,8,2,1],
   ["2-bar + thick bookend",1,9,2,1],["bent headlights + thick bookend",3,9,2,1],["thick bookend",1,10,4,1]];
-// Corners are [column line, row line, nudge x, nudge y]; the nudges keep neighboring outlines apart. A fifth value squares the corner under a tab.
+// Corners are [column line, row line, nudge x, nudge y]. The nudges keep outlines that share a gutter apart. A fifth value squares the corner under a tab.
 const REGIONS = {
-  "3-bar": ["row", [[0,1,0,0,1],[1,1,-1,0,1],[1,9,-1,-1.8],[0,9,0,-1.8]]],
-  "headlights": ["row", [[0,3,1,.8],[5,3,1.4,.8,1],[5,6,1.4,-.8,1],[0,6,1,-.8]]],
-  "alternating 3": ["row", [[1,1,2,.8],[5,1,1.4,.8,1],[5,3,1.4,-.8,1],[4,3,-1,-.8],[4,4,-1,-.8],[2,4,1,-.8],[2,3,1,-.8],[1,3,2,-.8]]],
-  "bookends": ["row", [[1,7,1,.8],[5,7,1.4,.8,1],[5,9,1.4,-.8,1],[1,9,1,-.8]]],
-  "thick bookend": ["row", [[1,9,1,.8],[5,9,1.4,.8,1],[5,11,1.4,-.8,1],[1,11,1,-.8]]],
-  "near-bookends": ["dis", [[1,0,1,0,1],[4,0,-1,0,1],[4,1,-1,-1.8],[2,1,-1,-1.8],[2,7,-1,-1.8],[1,7,1,-1.8]]],
-  "2-bar": ["two", [[1,5,2,0],[5,5,-1.4,0],[5,7,-1.4,-.8],[3,7,-1,-.8],[3,10,-1,-.8],[1,10,2,-.8],[1,9,2,-.8],[0,9,1,-.8,1],[0,7,1,0],[1,7,2,0]]],
-  "bent headlights": ["bra", [[2,0,1,0,1],[5,0,-.3,0,1],[5,10,-.3,-.8],[3,10,1,-.8],[3,7,1,1.8],[4,7,1,1.8],[4,1,1,-.8],[2,1,1,-.8]]]
+  "3-bar": ["row", [[0,1,-1.5,0,1],[1,1,-2,0,1],[1,9,-2,-1],[0,9,-1.5,-1]]],
+  "headlights": ["row", [[0,3,.5,1],[5,3,2.6,1,1],[5,6,2.6,-.5,1],[0,6,.5,-.5]]],
+  "alternating 3": ["row", [[1,1,2,2],[5,1,2.6,2,1],[5,3,2.6,-1,1],[4,3,-1,-1],[4,4,-1,0],[2,4,1,0],[2,3,1,-1],[1,3,2,-1]]],
+  "bookends": ["row", [[1,7,1,0],[5,7,2.6,0,1],[5,9,2.6,-1,1],[1,9,1,-1]]],
+  "thick bookend": ["row", [[1,9,1,1],[5,9,2.6,1,1],[5,11,2.6,0,1],[1,11,1,0]]],
+  "near-bookends": ["dis", [[1,0,0,-2,1],[3,0,-1,-2,1],[3,0,-1,0],[4,0,-1,0],[4,1,-1,-2],[2,1,-1,-2],[2,7,-1,-2],[1,7,0,-2]]],
+  "2-bar": ["two", [[1,5,2,0],[5,5,-1.4,0],[5,7,-1.4,-2],[3,7,-1,-2],[3,10,-1,0],[0,10,.5,0,1],[0,7,.5,-4],[1,7,2,-4]]],
+  "bent headlights": ["bra", [[3,0,1,-2,1],[5,0,.6,-2,1],[5,10,.6,0],[3,10,1,0],[3,7,1,2],[4,7,1,2],[4,1,1,0],[2,1,1,0],[2,0,1,0],[3,0,1,0]]]
 };
 
 {
@@ -238,9 +242,9 @@ const words = list => [...new Set(list)].map(p => list.filter(q => q === p).leng
 const title = key => cap(words(inOrder(key)));
 
 // ---------- Drawing ----------
-const TILT = .13, PAINT = {F:"#ff8a00",R:"#1660e0",B:"#d3122e",L:"#12a150"}, spin = (c, k) => RING[(RING.indexOf(c) + k) % 4];
+const TILT = .13, PERSP = .055, PAINT = {F:"#ff8a00",R:"#1660e0",B:"#d3122e",L:"#12a150"}, spin = (c, k) => RING[(RING.indexOf(c) + k) % 4];
 function cube(s, { full, marks, k = 0, blank, gray } = {}) {
-  const P = (x, y, z) => [(x - z) * .866, (x + z) * TILT - y * tall], h = full ? 3 : 1, tall = full ? 1 : 1.4; // the single layer is stretched so its stickers read at small sizes
+  const h = full ? 3 : 1, tall = full ? 1 : 1.4, mid = h * tall / 2, P = (x, y, z) => { const near = 1 / (1 - (x + z) * PERSP); return [(x - z) * .866 * near, ((x + z) * TILT - y * tall - mid) * near + mid]; }; // the single layer is stretched so its stickers read at small sizes
   const quad = (pts, fill, w = .1) => `<path d="M${pts.map(p => p.map(n => n.toFixed(2)).join(" ")).join("L")}Z" fill="${fill}" stroke="${fill}" stroke-width="${w}" stroke-linejoin="round"/>`;
   const ink = c => c === "w" ? "#fff" : PAINT[spin(c, k)];
   const e = .1, a = i => i - 1.5 + e, b = i => i - .5 - e;
@@ -252,7 +256,8 @@ function cube(s, { full, marks, k = 0, blank, gray } = {}) {
     const [x, y] = i < 3 ? P(i - 1, -.5, 1.5) : P(1.5, -.5, 4 - i);
     o += n === 0 ? `<circle cx="${x}" cy="${y}" r=".2" fill="#fff" stroke="#111" stroke-width=".07"/>` : n === 1 ? `<circle cx="${x}" cy="${y}" r=".19" fill="none" stroke="#111" stroke-width=".24"/><circle cx="${x}" cy="${y}" r=".19" fill="none" stroke="#fff" stroke-width=".11"/>` : `<path d="M${x-.19} ${y+.16}h.38L${x} ${y-.2}z" fill="#fff" stroke="#111" stroke-width=".07"/>`;
   }));
-  return `<svg class="cube" viewBox="-2.72 ${-3 * TILT - .14} 5.44 ${6 * TILT + h * tall + .28}" aria-hidden="true">${o}</svg>`;
+  const top = Math.min(P(-1.5, 0, -1.5)[1], P(-1.5, 0, 1.5)[1]);
+  return `<svg class="cube" viewBox="-2.72 ${(top - .12).toFixed(2)} 5.44 ${(P(1.5, -h, 1.5)[1] - top + .24).toFixed(2)}" aria-hidden="true">${o}</svg>`;
 }
 
 // ---------- Saved times (this browser only) ----------
@@ -270,30 +275,36 @@ const outlineOf = at => cube([0,1,2,3,4,5].map(i => at.includes(i) ? "w" : "-"),
 const legend = (name, list) => `<h2>${name}</h2>${list.map(p => `<button data-pat="${p}">${outlineOf(spots(p)[0])}<span>${tied(cap(p))}</span></button>`).join("")}`;
 $("legend").innerHTML = legend("Look for these first", MAIN) + legend("Then these", ORDER.slice(5));
 // Where each tab touches its region: [pattern, edge, from, to], with the ends as [grid line, nudge]
-const TABS = [["near-bookends","top",[1,1],[3,-.4]],["bent headlights","top",[3,.4],[5,-.3]],["3-bar","top",[0,0],[1,-1]],["2-bar","bottom",[0,1],[1,-1]],
-  ["alternating 3","right",[1,.8],[3,-.8]],["headlights","right",[3,.8],[6,-.8]],["bent headlights","right",[6,.8],[7,-.8]],["bookends","right",[7,.8],[9,-.8]],["thick bookend","right",[9,.8],[11,-.8]]];
+const TABS = [["near-bookends","top",[1,0],[3,-1]],["bent headlights","top",[3,1],[5,.6]],["3-bar","top",[0,-1.5],[1,-2]],["2-bar","bottom",[0,.5],[1,-2]],
+  ["alternating 3","right",[1,2],[3,-1]],["headlights","right",[3,1],[6,-.5]],["bent headlights","right",[6,1],[7,-1.5]],["bookends","right",[7,0],[9,-1]],["thick bookend","right",[9,1],[11,0]]];
+// Texture tells the three colored regions apart without leaning on color: dots, and hatching that leans each way.
+// All three share one 10px tile, with the lines passing midway between the dots, so overlaps stay even (no moiré).
+const TEXTURE = "<defs>" + [["dots", '<circle cx="2.5" cy="2.5" r="1.2"/><circle cx="7.5" cy="7.5" r="1.2"/>'], ["hatch", '<path d="M-1 11L11-1M-1 1L1-1M9 11L11 9"/>'], ["counter", '<path d="M-1 4L6 11M4-1L11 6"/>']]
+  .map(([id, art]) => `<pattern id="${id}" width="10" height="10" patternUnits="userSpaceOnUse">${art}</pattern>`).join("") + "</defs>";
 function drawChart() {
   $("map").innerHTML = `<svg id="regions" aria-hidden="true"></svg>` +
     TABS.map(([p, edge], i) => `<button class="tab ${edge} ${REGIONS[p][0]}" data-pat="${p}"${TABS.findIndex(t => t[0] === p) < i ? ' tabindex="-1" aria-hidden="true"' : ""}><span>${tied(cap(p))}</span></button>`).join("") +
     CELLS.map(([key, x, y, w, h]) => {
       const cs = groupOf(key), twice = key.split(" + ").some((p, i, a) => a.indexOf(p) !== i);
-      return `<button class="cell" data-key="${key}" aria-label="${title(key)}: ${cs.map(c => c.name).join(", ")}" style="grid-area:${y+2}/${x+1}/span ${h}/span ${w}">${cs.map(c => `<figure>${cube(c.s)}${c.name}${best(c) ? `<small>${sec(best(c))}</small>` : ""}</figure>`).join("")}${twice ? `<span class="twice">Two sets</span>` : ""}</button>`;
+      return `<button class="cell" data-key="${key}" aria-label="${title(key)}: ${cs.map(c => c.name).join(", ")}" style="grid-area:${2*y+3}/${2*x+2}/span ${2*h-1}/span ${2*w-1}">${cs.map(c => `<figure>${cube(c.s)}${c.name}${best(c) ? `<small>${sec(best(c))}</small>` : ""}</figure>`).join("")}${twice ? `<span class="twice">Two sets</span>` : ""}</button>`;
     }).join("");
   outline();
 }
 function outline() {
   const cs = getComputedStyle($("map")), lines = t => t.split(" ").reduce((a, n) => [...a, a.at(-1) + parseFloat(n)], [0]), g = parseFloat(cs.getPropertyValue("--gap"));
-  const X = lines(cs.gridTemplateColumns), Y = lines(cs.gridTemplateRows).slice(1), W = X.at(-1); // the first row holds the top tabs
+  const mids = a => Array.from({ length: a.length >> 1 }, (_, i) => (a[2*i] + a[2*i+1]) / 2), all = lines(cs.gridTemplateColumns), W = all.at(-1); // a line runs down the middle of each gutter
+  const X = mids(all), Y = mids(lines(cs.gridTemplateRows).slice(1)); // the first row holds the top tabs
   $("regions").setAttribute("width", W); $("regions").setAttribute("height", Y[11]);
-  $("regions").innerHTML = Object.values(REGIONS).map(([tone, pts]) => {
+  $("regions").innerHTML = TEXTURE + Object.values(REGIONS).map(([tone, pts]) => {
     const v = pts.map(([x, y, dx, dy]) => [X[x] + g * dx, Y[y] + g * dy]), N = v.length;
     const near = (a, b) => { const l = Math.hypot(b[0]-a[0], b[1]-a[1]), r = Math.min(3.2 * g, l / 2) / (l || 1); return [a[0] + (b[0]-a[0]) * r, a[1] + (b[1]-a[1]) * r]; };
-    return `<path class="${tone}" d="${v.map((q, i) => (i ? "L" : "M") + (pts[i][4] ? q : `${near(q, v[(i+N-1)%N])}Q${q} ${near(q, v[(i+1)%N])}`)).join("")}Z"/>`;
+    const d = v.map((q, i) => (i ? "L" : "M") + (pts[i][4] ? q : `${near(q, v[(i+N-1)%N])}Q${q} ${near(q, v[(i+1)%N])}`)).join("") + "Z", fill = { dis: "dots", two: "hatch", bra: "counter" }[tone];
+    return (fill ? `<path class="texture" fill="url(#${fill})" d="${d}"/>` : "") + `<path class="${tone}" d="${d}"/>`;
   }).join("");
   $("map").querySelectorAll(".tab").forEach((t, i) => { // each tab sits right on its region's outline
     const [p, edge, a, b] = TABS[i], L = edge === "right" ? Y : X, from = L[a[0]] + g * a[1] - .75, to = L[b[0]] + g * b[1] + .75, set = o => { for (const k in o) t.style[k] = o[k] + "px"; };
-    if (edge === "right") { const left = X[5] + g * (REGIONS[p][0] === "row" ? 1.4 : -.3) - .75; set({ top: from, height: to - from, left, width: W - left }); }
-    else { const y = p === "3-bar" ? Y[1] : p === "2-bar" ? Y[9] - .8 * g : Y[0]; set({ left: from, width: to - from, top: edge === "top" ? y - t.offsetHeight + .75 : y - .75 }); }
+    if (edge === "right") { const left = X[5] + g * (REGIONS[p][0] === "row" ? 2.6 : .6) - .75; set({ top: from, height: to - from, left, width: W - left }); }
+    else { const y = p === "3-bar" ? Y[1] : p === "2-bar" ? Y[10] : Y[0] - 2 * g; set({ left: from, width: to - from, top: edge === "top" ? y - t.offsetHeight + .75 : y - .75 }); }
   });
 }
 new ResizeObserver(() => { if (!$("chart").hidden) outline(); }).observe($("map"));
