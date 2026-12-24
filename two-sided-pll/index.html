@@ -52,6 +52,7 @@ svg.cube{display:block;width:100%;height:auto}
 .top{align-self:start;height:calc(var(--lane) - 4px);margin-inline:var(--gap);z-index:4;border-radius:10px 10px 0 0}
 .top.dis{--tab:var(--dis)}.top.two{--tab:var(--two)}.top.bra{--tab:var(--bra)}
 .cell{position:relative;z-index:1;margin:var(--pad);padding:2px;border:0;background:none;min-height:0;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-content:center;font-size:15px;line-height:1.25;font-weight:600}
+.cell:nth-last-of-type(-n+3){margin-bottom:calc(var(--pad) + 1.6*var(--gap))}
 .cell figure{margin:0;width:calc(50% - 3px);max-width:78px}.cell.wide figure{width:calc(25% - 5px)}
 .cell small,.twice{font-weight:400;font-size:13px;color:var(--soft)}.cell small{display:block}.twice{width:100%;text-wrap:balance}
 @media(hover:hover){.cell:hover{background:light-dark(#ffffffb0,#00000060)}#legend button:hover{background:var(--hover)}.tab:not(.none):hover{text-decoration:underline}}
@@ -61,7 +62,7 @@ svg.cube{display:block;width:100%;height:auto}
 
 dialog{border:0;border-radius:18px;background:var(--bg);color:var(--ink);width:min(720px,calc(100vw - 24px));max-height:calc(100vh - 32px);padding:22px;box-shadow:0 20px 70px #0008}
 dialog::backdrop{background:#0009}
-dialog .bar{flex-wrap:nowrap;align-items:flex-start}dialog h2{margin:0;font-size:26px;font-weight:800;line-height:1.1}
+dialog .bar{flex-wrap:nowrap;align-items:flex-start}dialog .bar button{flex:none}dialog h2{margin:0;font-size:26px;font-weight:800;line-height:1.1}
 .bar{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap}
 .case{display:grid;grid-template-columns:150px minmax(0,1fr);gap:4px 20px;align-items:center;padding:14px 0;border-top:1px solid light-dark(#dcd9e2,#3b3843)}
 .case h3{margin:0;font-size:22px;font-weight:800;line-height:1.1}.case p{margin:3px 0}
@@ -150,7 +151,7 @@ function patterns(s) {
   return Object.values(by).filter(p => p.length > 1).map(at => {
     const a = at[0], b = at[at.length - 1], d = b - a;
     const name = at.length === 3 ? (d === 2 ? "3-bar" : at[1] - a === 2 ? "alternating 3" : "thick bookend")
-      : d === 1 ? "2-bar" : d === 2 ? (a === 0 || a === 3 ? "headlights" : "brackets") : d === 4 ? "near-bookends" : d === 5 ? "bookends" : "?";
+      : d === 1 ? "2-bar" : d === 2 ? (a === 0 || a === 3 ? "headlights" : "bent headlights") : d === 4 ? "near-bookends" : d === 5 ? "bookends" : "?";
     return { name, at };
   });
 }
@@ -181,19 +182,19 @@ const lr = (n, l, r) => [[l, n + " on the left", c => on(c, n.toLowerCase()) ===
 const RULES = {
   "thick bookend": [["Aa","Sticker touching the 2-bar is its opposite color, 2-bar on the left",c=>opp(touch(c),col(c,"thick bookend"))&&pair(c)==="left"],["Ab","Sticker touching the 2-bar is its opposite color, 2-bar on the right",c=>opp(touch(c),col(c,"thick bookend"))&&pair(c)==="right"],["T","Sticker touching the 2-bar is an adjacent color to it",c=>!opp(touch(c),col(c,"thick bookend"))]],
   "alternating 3": [["Aa","Two of the three are on the right",c=>twoOf3(c)==="right"],["Ab","Two of the three are on the left",c=>twoOf3(c)==="left"]],
-  "2-bar + brackets + headlights": lr("Headlights","Aa","Ab"),
+  "2-bar + bent headlights + headlights": lr("Headlights","Aa","Ab"),
   "2-bar + 2-bar + bookends": [["Aa","Right 2-bar is the opposite color of the bookends",c=>opp(c.s[3],c.s[0])],["Ab","Left 2-bar is the opposite color of the bookends",c=>opp(c.s[2],c.s[0])]],
   "2-bar + bookends": [["Ga",0,"left"],["Gb",1,"left"],["Gc",0,"right"],["Gd",1,"right"]].map(([n,o,s])=>[n,`2-bar on the ${s}, ${o?"opposite":"adjacent"} color to the bookends`,c=>on(c,"2-bar")===s&&opp(col(c,"2-bar"),c.s[0])===!!o]),
-  "bookends + brackets": [["Ga",1,3],["Gc",1,2],["Ra",0,2],["Rb",0,3]].map(([n,o,m])=>[n,`Brackets are ${o?"the opposite":"an adjacent"} color to the bookends, and include the ${m===2?"left":"right"} edge piece`,c=>opp(col(c,"brackets"),c.s[0])===!!o&&pat(c,"brackets").at[0]+1===m]),
-  "brackets + headlights": lr("Headlights","Gc","Ga"),
+  "bent headlights + bookends": [["Ga",1,3],["Gc",1,2],["Ra",0,2],["Rb",0,3]].map(([n,o,m])=>[n,`Bent headlights are ${o?"the opposite":"an adjacent"} color to the bookends, and include the ${m===2?"left":"right"} edge piece`,c=>opp(col(c,"bent headlights"),c.s[0])===!!o&&pat(c,"bent headlights").at[0]+1===m]),
+  "bent headlights + headlights": lr("Headlights","Gc","Ga"),
   "2-bar + headlights": [["Ga",0,"left"],["Gc",0,"right"],["Ra",1,"left"],["Rb",1,"right"]].map(([n,m,s])=>[n,`${m?"Inside":"Outside"} 2-bar, headlights on the ${s}`,c=>pat(c,"2-bar").at.some(i=>i===2||i===3)===!!m&&on(c,"headlights")===s]),
-  "brackets + thick bookend": [["Gb",1,"right"],["Gd",1,"left"],["Ra",0,"left"],["Rb",0,"right"]].map(([n,o,s])=>[n,`Brackets are ${o?"the opposite":"an adjacent"} color to the bookend, 2-bar on the ${s}`,c=>opp(col(c,"brackets"),c.s[0])===!!o&&pair(c)===s]),
+  "bent headlights + thick bookend": [["Gb",1,"right"],["Gd",1,"left"],["Ra",0,"left"],["Rb",0,"right"]].map(([n,o,s])=>[n,`Bent headlights are ${o?"the opposite":"an adjacent"} color to the bookend, 2-bar on the ${s}`,c=>opp(col(c,"bent headlights"),c.s[0])===!!o&&pair(c)===s]),
   "alternating 3 + near-bookends": [["Gb","Two of the three are on the right",c=>twoOf3(c)==="right"],["Gd","Two of the three are on the left",c=>twoOf3(c)==="left"]],
   "headlights + near-bookends": lr("Headlights","Gb","Gd"),
   "2-bar + 3-bar": [["Ja","2-bar is at the left end of its face",c=>side(bars(c)[0])==="L"],["Jb","2-bar is at the right end of its face",c=>side(bars(c)[0])==="R"]],
   "2-bar + thick bookend": [["Ja","Both 2-bars are at the left end of their face",c=>bars(c).every(i=>side(i)==="L")],["Jb","Both 2-bars are at the right end of their face",c=>bars(c).every(i=>side(i)==="R")]],
   "2-bar + 2-bar": [["Na","Both 2-bars are at the right end of their face",c=>bars(c).every(i=>side(i)==="R")],["Nb","Both 2-bars are at the left end of their face",c=>bars(c).every(i=>side(i)==="L")],["V","Both 2-bars are inside",c=>bars(c).join()==="1,3"],["Y","Both 2-bars are outside",c=>bars(c).join()==="0,4"]],
-  "alternating 3 + brackets": [["Ra","Two of the three are on the right",c=>twoOf3(c)==="right"],["Rb","Two of the three are on the left",c=>twoOf3(c)==="left"]],
+  "alternating 3 + bent headlights": [["Ra","Two of the three are on the right",c=>twoOf3(c)==="right"],["Rb","Two of the three are on the left",c=>twoOf3(c)==="left"]],
   "alternating 3 + headlights": [["Ua","The odd one out is on the right",c=>twoOf3(c)==="right"],["Ub","The odd one out is on the left",c=>twoOf3(c)==="left"]],
   "3-bar + headlights": [["Ua",1,"right"],["Ua",0,"left"],["Ub",1,"left"],["Ub",0,"right"]].map(([n,o,s])=>[n,`Headlights on the ${s}, and the sticker between them is ${o?"the opposite":"an adjacent"} color to the 3-bar`,c=>on(c,"headlights")===s&&opp(c.s[s==="left"?1:4],col(c,"3-bar"))===!!o]),
   "headlights + headlights": [["H","Each middle sticker is the opposite color of its headlights",c=>opp(c.s[0],c.s[1])&&opp(c.s[3],c.s[4])],["Z","Each middle sticker is an adjacent color to its headlights",c=>!opp(c.s[0],c.s[1])&&!opp(c.s[3],c.s[4])]]
@@ -210,7 +211,7 @@ const PATTERNS = {
   "thick bookend": ["The two far ends match, and one end is two stickers wide.", ""],
   "near-bookends": ["Bookends with one side moved in by one.", ""],
   "2-bar": ["Two touching stickers on one face match. An outside 2-bar reaches the far end. An inside 2-bar touches the middle corner.", "2x1 block"],
-  "brackets": ["Spaced like headlights, but wrapped around the middle corner.", ""]
+  "bent headlights": ["Spaced like headlights, but wrapped around the middle corner.", ""]
 };
 const ORDER = Object.keys(PATTERNS), MAIN = ORDER.slice(0, 5);
 const inOrder = key => key.split(" + ").sort((a, b) => ORDER.indexOf(a) - ORDER.indexOf(b));
@@ -218,17 +219,17 @@ const inOrder = key => key.split(" + ").sort((a, b) => ORDER.indexOf(a) - ORDER.
 // ---------- Map: cells are [group, column, columns wide, row]; regions are [tone, corners on the grid lines] ----------
 const CELLS = [["3-bar",0,1,0],["3-bar + 3-bar",1,1,0],["2-bar + 3-bar",4,1,0],
   ["3-bar + headlights",0,2,1],
-  ["headlights + headlights",0,2,2],["headlights + near-bookends",2,1,2],["2-bar + headlights + near-bookends",3,1,2],["2-bar + headlights",4,1,2],["2-bar + brackets + headlights",5,1,2],["brackets + headlights",6,1,2],
+  ["headlights + headlights",0,2,2],["headlights + near-bookends",2,1,2],["2-bar + headlights + near-bookends",3,1,2],["2-bar + headlights",4,1,2],["2-bar + bent headlights + headlights",5,1,2],["bent headlights + headlights",6,1,2],
   ["alternating 3 + headlights",0,2,3],
-  ["alternating 3",0,1,4],["alternating 3 + alternating 3",1,1,4],["alternating 3 + near-bookends",2,1,4],["alternating 3 + brackets",6,1,4],
-  ["2-bar + bookends",4,1,5],["bookends + brackets",6,1,5],["2-bar + 2-bar + bookends",4,1,6],["bookends + brackets + brackets",6,1,6],
-  ["thick bookend",0,2,7],["2-bar + thick bookend",4,1,7],["brackets + thick bookend",6,1,7],
-  ["2-bar + near-bookends",3,1,8],["2-bar + 2-bar",4,1,8],["2-bar + brackets",5,1,8],
-  ["near-bookends + near-bookends",2,2,9],["brackets + near-bookends",4,1,9],["brackets + brackets",5,2,9]];
+  ["alternating 3",0,1,4],["alternating 3 + alternating 3",1,1,4],["alternating 3 + near-bookends",2,1,4],["alternating 3 + bent headlights",6,1,4],
+  ["2-bar + bookends",4,1,5],["bent headlights + bookends",6,1,5],["2-bar + 2-bar + bookends",4,1,6],["bent headlights + bent headlights + bookends",6,1,6],
+  ["thick bookend",0,2,7],["2-bar + thick bookend",4,1,7],["bent headlights + thick bookend",6,1,7],
+  ["2-bar + near-bookends",3,1,8],["2-bar + 2-bar",4,1,8],["2-bar + bent headlights",5,1,8],
+  ["near-bookends + near-bookends",2,2,9],["bent headlights + near-bookends",4,1,9],["bent headlights + bent headlights",5,2,9]];
 const box = (x, y, X, Y) => [[x,y],[X,y],[X,Y],[x,Y]];
 const REGIONS = {
   "3-bar": ["row", box(0,0,7,2)], "headlights": ["row", box(0,1,7,4)], "alternating 3": ["row", box(0,3,7,5)], "bookends": ["row", box(0,5,7,7)], "thick bookend": ["row", box(0,7,7,8)],
-  "near-bookends": ["dis", [[2,0],[4,0],[4,9],[5,9],[5,10],[2,10]]], "2-bar": ["two", box(3,0,6,9)], "brackets": ["bra", [[5,0],[7,0],[7,10],[4,10],[4,9],[5,9]]]
+  "near-bookends": ["dis", [[2,0],[4,0],[4,9],[5,9],[5,10],[2,10]]], "2-bar": ["two", box(3,0,6,9)], "bent headlights": ["bra", [[5,0],[7,0],[7,10],[4,10],[4,9],[5,9]]]
 };
 
 {
@@ -277,7 +278,7 @@ const topTab = (p, a, b, lane) => `<button class="tab top ${REGIONS[p][0]}" data
 function drawChart() {
   $("map").innerHTML = `<svg id="regions" aria-hidden="true"></svg><i class="strip across"></i><i class="strip down"></i><i class="strip corner"></i>` +
     MAIN.map(p => rowTab(p, extent(p, 1), p === "headlights" ? 0 : 1)).join("") + rowTab("", [8, 10], 1) +
-    topTab("2-bar", 3, 6, 0) + topTab("near-bookends", 2, 4, 1) + topTab("brackets", 5, 7, 1) +
+    topTab("2-bar", 3, 6, 0) + topTab("near-bookends", 2, 4, 1) + topTab("bent headlights", 5, 7, 1) +
     CELLS.map(([key, x, w, y]) => {
       const cs = groupOf(key), twice = key.split(" + ").find((p, i, a) => a.indexOf(p) !== i);
       return `<button class="cell${w > 1 ? " wide" : ""}" data-key="${key}" aria-label="${title(key)}: ${cs.map(c => c.name).join(", ")}" style="grid-area:${y+3}/${x+3}/auto/span ${w}">${cs.map(c => `<figure>${cube(c.s)}${c.name}${best(c) ? `<small>${sec(best(c))}</small>` : ""}</figure>`).join("")}${twice ? `<span class="twice">${tied(cap(many(twice)))}</span>` : ""}</button>`;
