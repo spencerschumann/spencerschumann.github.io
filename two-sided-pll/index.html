@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Two-sided PLL</title>
+<meta name="claude:search" content="A speedcubing chart and trainer for recognizing PLL cases from two sides of the cube. The chart is an Euler diagram of cube pictures grouped by pattern (headlights, bookends, 2-bar and so on); tapping a group shows how to tell its cases apart. The trainer times each recognition and repeats the slow ones more often.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#17161a);--ink:light-dark(#1a181f,#f2f0f5);--soft:light-dark(#625e6b,#aaa5b4);--line:light-dark(#8b8794,#77727f);
+--row:light-dark(#77727f1f,#ffffff14);--two:light-dark(#7b3fe4,#a97bff);--dis:light-dark(#d1308f,#ff70bf);--bra:light-dark(#008a94,#35c4cf);--ok:light-dark(#0b7a53,#4fd6a0);--no:light-dark(#b3123f,#ff7d9c);--card:light-dark(#f3f1f6,#24222a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Figtree,system-ui,sans-serif;overflow-x:clip}
+button,select{font:inherit;color:inherit;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 14px;cursor:pointer}
+:focus-visible{outline:3px solid var(--two);outline-offset:2px}
+.main{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
+header,main{max-width:1180px;margin:auto;padding-inline:max(16px,2vw)}
+header{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;justify-content:space-between;padding-block:18px 10px}
+h1{font-size:clamp(26px,4vw,36px);font-weight:800;line-height:1.05;margin:0}
+nav{display:flex;gap:4px;background:var(--card);border-radius:12px;padding:4px}
+nav a{padding:9px 20px;border-radius:9px;color:inherit;text-decoration:none;font-weight:600}
+nav a[aria-current]{background:var(--ink);color:var(--bg)}
+svg.cube{display:block;width:100%;height:auto}
+
+/* Chart: a grid of cells with the pattern regions drawn behind it */
+#grid{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) clamp(46px,10vw,116px);margin-bottom:40px}
+#regions{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#regions path{stroke-width:1.5}
+.cell{position:relative;z-index:1;margin:clamp(9px,1.4vw,15px) clamp(8px,1.4vw,16px);padding:4px;border:0;background:none;min-height:0;display:flex;flex-wrap:wrap;gap:4px 8px;justify-content:center;align-content:center;align-items:center}
+.cell:hover{background:light-dark(#ffffffb0,#00000060)}
+.cell figure{margin:0;width:clamp(48px,7.8vw,92px);text-align:center;font-weight:600;font-size:15px;line-height:1.3}
+.cell small{font-weight:400;font-size:13px;color:var(--soft);margin-left:5px}
+.cell .twice{width:100%;font-size:13px;color:var(--soft)}
+.lab{position:relative;z-index:1;font-weight:800;font-size:clamp(13px,1.7vw,18px);line-height:1.15;pointer-events:none;padding:14px 8px 0}
+.lab.c{text-align:center;padding-top:18px}.lab.l{padding-left:16px}.lab.e{align-self:center;text-align:center;padding:0 10px 0 2px}
+#how{grid-area:1/1/4/3;z-index:1;padding:8px 24px 8px 4px;color:var(--soft)}
+#pats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 14px;margin-top:14px;color:var(--ink);font-size:14px;text-align:center;line-height:1.2}#pats svg{margin-bottom:3px}
+@media(max-width:900px){#pats{display:none}}
+#how p{margin:0 0 8px}#how b{color:var(--ink)}
+
+dialog{border:0;border-radius:18px;background:var(--bg);color:var(--ink);width:min(720px,calc(100vw - 24px));max-height:calc(100vh - 32px);padding:22px;box-shadow:0 20px 70px #0008}
+dialog::backdrop{background:#0009}
+dialog h2{margin:0;font-size:26px;font-weight:800;line-height:1.1}
+.bar{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+.case{display:grid;grid-template-columns:150px minmax(0,1fr);gap:4px 20px;align-items:center;padding:14px 0;border-top:1px solid light-dark(#dcd9e2,#3b3843)}
+.case h3{margin:0;font-size:22px;font-weight:800;line-height:1.1}.case p{margin:3px 0}
+.alg{color:var(--soft);overflow-wrap:anywhere}
+.key{color:var(--soft);margin:8px 0 14px}
+
+#train{display:grid;justify-items:center;gap:14px;padding-bottom:32px}
+.opts{display:flex;flex-wrap:wrap;gap:10px 18px;width:100%;justify-content:center}
+.opts label{display:flex;gap:8px;align-items:center}.opts select{max-width:210px;font-size:16px}
+#stage{width:100%;max-width:640px;min-height:clamp(250px,42vh,350px);background:var(--card);border:0;border-radius:18px;display:grid;place-items:center;padding:16px}
+#stage .cube{width:min(300px,64vw)}
+#stage strong{font-size:22px}
+#told{min-height:128px;width:100%;max-width:640px;text-align:center}
+#told p{margin:2px 0}#told .r{font-size:24px;font-weight:800}
+.good{color:var(--ok)}.bad{color:var(--no)}
+#keys{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;width:100%;max-width:640px}
+#keys button{padding:0;font-weight:600;min-height:48px}
+#keys button.right{background:var(--ok);color:var(--bg);border-color:var(--ok)}#keys button.wrong{background:var(--no);color:var(--bg);border-color:var(--no)}
+#foot{color:var(--soft);display:flex;gap:16px;align-items:center;flex-wrap:wrap;justify-content:center}
+#clear{border:0;text-decoration:underline;padding:0 6px}
+@media(max-width:560px){.case{grid-template-columns:104px minmax(0,1fr)}.lab.e{writing-mode:vertical-rl;justify-self:center;padding:0}#how{padding-right:8px;font-size:14px;line-height:1.35}.cell{gap:3px}.cell figure{width:min(100%,62px)}.lab.l{padding-left:10px}.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}.opts label{display:block}.opts select{width:100%;padding:0 8px}#stage{min-height:236px;padding:8px}#stage .cube{width:min(230px,60vw)}#train{gap:8px}h1{font-size:23px}nav a{padding:9px 13px}}
+@media(hover:none){.kb{display:none}}
+</style>
+</head>
+<body>
+<header><h1>Two-sided PLL</h1><nav><a href="#chart">Chart</a><a href="#train">Train</a></nav></header>
+<main>
+<section id="chart"><div id="grid"><svg id="regions" aria-hidden="true"></svg>
+<div id="how"><p><b>Name the pattern, then break the tie.</b></p><p>Cases sit inside every pattern they show. Tap a group to see how to tell its cases apart.</p><div id="pats"></div></div></div></section>
+<section id="train" hidden>
+<div class="opts"><label>Practice <select id="set"></select></label><label>Look for <select id="look"><option value="0">As long as I need</option><option value="3000">3 seconds</option><option value="1500">1.5 seconds</option><option value="700">0.7 seconds</option></select></label></div>
+<button id="stage"></button><div id="told" aria-live="polite"></div><div id="keys"></div>
+<div id="foot"><span id="recent"></span><button id="clear">Clear my times</button></div></section>
+</main>
+<dialog id="group"></dialog>
+<script>
+
+// ---------- Cube engine: every case is made by running its algorithm backwards ----------
+const ALGS = {
+  Aa:"x (R' U R') D2 (R U' R') D2 R2 x'", Ab:"x R2 D2 (R U R') D2 (R U' R) x'",
+  E:"x' (R U' R' D) (R U R' D') (R U R' D) (R U' R' D') x",
+  F:"(R' U' F') (R U R' U') (R' F R2 U') (R' U' R U) (R' U R)",
+  Ga:"R2 U (R' U R' U') (R U' R2) D U' (R' U R D')", Gb:"R' U' R U D' R2 U R' U R U' R U' R2 D",
+  Gc:"R2 U' (R U' R U) (R' U R2 D') (U R U' R') D", Gd:"R U R' U' D R2 U' R U' R' U R' U R2 D'",
+  H:"(M2 U M2) U2 (M2 U M2)", Ja:"(R' U L' U2) (R U' R' U2 R) L", Jb:"(R U R' F') (R U R' U') R' F R2 U' R'",
+  Na:"(R U R' U) (R U R' F') (R U R' U') (R' F R2 U') R' U2 (R U' R')",
+  Nb:"(R' U R U') (R' F' U' F) (R U R' F) R' F' (R U' R)",
+  Ra:"(R U' R' U') (R U R D) (R' U' R D') (R' U2 R')", Rb:"R2 F R U R U' R' F' R U2 R' U2 R",
+  T:"(R U R' U') (R' F R2 U') R' U' (R U R' F')", Ua:"M2 U M U2 M' U M2", Ub:"M2 U' M U2 M' U' M2",
+  V:"(R' U R' U') y (R' F' R2 U') (R' U R' F) R F", Y:"F (R U' R' U') (R U R' F') (R U R' U') (R' F R F')",
+  Z:"(M2 U M2 U) (M' U2) (M2 U2 M')"
+};
+// Stickers are [position, facing, color]. x = right, y = up, z = toward you.
+const AXIS = {R:[0,1,-1],L:[0,-1,1],U:[1,1,-1],D:[1,-1,1],F:[2,1,-1],B:[2,-1,1],M:[0,0,1],x:[0,9,-1],y:[1,9,-1],z:[2,9,-1]};
+function turn(v, axis, dir) { // quarter turn, right-handed when dir = 1
+  const a = (axis + 1) % 3, b = (axis + 2) % 3, r = v.slice();
+  r[a] = -dir * v[b]; r[b] = dir * v[a]; return r;
+}
+function solvedCube() {
+  const faces = [["F",2,1],["R",0,1],["B",2,-1],["L",0,-1],["U",1,1],["D",1,-1]], out = [];
+  for (const [c, ax, s] of faces) for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) {
+    const p = [0,0,0], n = [0,0,0]; p[ax] = s; n[ax] = s; p[(ax+1)%3] = i; p[(ax+2)%3] = j; out.push([p, n, c]);
+  }
+  return out;
+}
+const parse = alg => alg.replace(/[()]/g, " ").trim().split(/\s+/).filter(Boolean);
+function run(cube, moves) {
+  for (const m of moves) {
+    const [ax, layer, dir] = AXIS[m[0]], n = m.includes("2") ? 2 : 1, d = m.includes("'") ? -dir : dir;
+    for (let k = 0; k < n; k++) cube = cube.map(s => layer === 9 || s[0][ax] === layer ? [turn(s[0], ax, d), turn(s[1], ax, d), s[2]] : s);
+  }
+  return cube;
+}
+const invert = moves => moves.slice().reverse().map(m => m.includes("2") ? m : m.includes("'") ? m[0] : m + "'");
+const at = (cube, p, n) => cube.find(s => s[0].join() === p.join() && s[1].join() === n.join())[2];
+// The six stickers you can see: front left to right, then right side front to back.
+const six = cube => [[-1,1,1],[0,1,1],[1,1,1]].map(p => at(cube, p, [0,0,1])).concat([[1,1,1],[1,1,0],[1,1,-1]].map(p => at(cube, p, [1,0,0])));
+const RING = "FRBL"; // side colors in order around the cube
+const rel = (a, b) => (RING.indexOf(b) - RING.indexOf(a) + 4) % 4; // 0 same, 2 opposite, 1 or 3 neighbors
+const shape = s => s.map(c => rel(s[0], c)).join("");
+
+// ---------- Pattern names ----------
+function patterns(s) {
+  const by = {}; s.forEach((c, i) => (by[c] ??= []).push(i));
+  return Object.values(by).filter(p => p.length > 1).map(at => {
+    const a = at[0], b = at[at.length - 1], d = b - a;
+    const name = at.length === 3 ? (d === 2 ? "3-bar" : at[1] - a === 2 ? "alternating 3" : "2-bar bookend")
+      : d === 1 ? "2-bar" : d === 2 ? (a === 0 || a === 3 ? "headlights" : "brackets") : d === 4 ? "disjoint pair" : d === 5 ? "bookends" : "?";
+    return { name, at };
+  });
+}
+function buildCases() {
+  const cases = [];
+  for (const [name, alg] of [["Solved", ""], ...Object.entries(ALGS)]) {
+    const seen = {}, start = run(solvedCube(), invert(parse(alg)));
+    for (let k = 0; k < 4; k++) { // look at it from each of the four sides
+      const s = six(run(start, Array(k).fill("U"))), id = shape(s);
+      if (seen[id]) continue;
+      seen[id] = 1;
+      // k turns were added, so take them off again before the algorithm
+      cases.push({ id: name + id, name, s, auf: ["", "U'", "U2", "U"][k], pats: patterns(s), key: patterns(s).map(p => p.name).sort().join(" + ") });
+    }
+  }
+  return cases;
+}
+
+// ---------- Tie-breakers. Each rule is [names, words, test]; the test is checked against the cube ----------
+const pat = (c, n) => c.pats.find(p => p.name === n), on = (c, n) => pat(c, n).at.every(i => i < 3) ? "left" : "right";
+const col = (c, n) => c.s[pat(c, n).at[0]], opp = (a, b) => rel(a, b) === 2;
+const twoOf3 = c => pat(c, "alternating 3").at[0] === 0 ? "left" : "right"; // side holding two of the three
+const pair = c => pat(c, "2-bar bookend").at[1] === 1 ? "left" : "right";
+const touch = c => pair(c) === "left" ? c.s[2] : c.s[3];
+const bars = c => c.pats.filter(p => p.name.startsWith("2-bar")).map(p => p.name === "2-bar" ? p.at[0] : pair(c) === "left" ? 0 : 4);
+const side = i => i % 3 === 0 ? "L" : "R"; // where a 2-bar sits on its own face
+const lr = (n, l, r) => [[l, n + " on the left", c => on(c, n.toLowerCase()) === "left"], [r, n + " on the right", c => on(c, n.toLowerCase()) === "right"]];
+const RULES = {
+  "2-bar bookend": [["Aa","Sticker touching the 2-bar is its opposite color, 2-bar on the left",c=>opp(touch(c),col(c,"2-bar bookend"))&&pair(c)==="left"],["Ab","Sticker touching the 2-bar is its opposite color, 2-bar on the right",c=>opp(touch(c),col(c,"2-bar bookend"))&&pair(c)==="right"],["T","Sticker touching the 2-bar is not its opposite color",c=>!opp(touch(c),col(c,"2-bar bookend"))]],
+  "alternating 3": [["Aa","Two of the three are on the right",c=>twoOf3(c)==="right"],["Ab","Two of the three are on the left",c=>twoOf3(c)==="left"]],
+  "2-bar + brackets + headlights": lr("Headlights","Aa","Ab"),
+  "2-bar + 2-bar + bookends": [["Aa","Right 2-bar is the opposite color of the bookends",c=>opp(c.s[3],c.s[0])],["Ab","Left 2-bar is the opposite color of the bookends",c=>opp(c.s[2],c.s[0])]],
+  "2-bar + bookends": [["Ga",0,"left"],["Gb",1,"left"],["Gc",0,"right"],["Gd",1,"right"]].map(([n,o,s])=>[n,`2-bar on the ${s}, ${o?"opposite color of":"not opposite"} the bookends`,c=>on(c,"2-bar")===s&&opp(col(c,"2-bar"),c.s[0])===!!o]),
+  "bookends + brackets": [["Ga",1,3],["Gc",1,2],["Ra",0,2],["Rb",0,3]].map(([n,o,m])=>[n,`Brackets ${o?"are the opposite color of":"are not opposite"} the bookends, and include the ${m===2?"left":"right"} edge piece`,c=>opp(col(c,"brackets"),c.s[0])===!!o&&pat(c,"brackets").at[0]+1===m]),
+  "brackets + headlights": lr("Headlights","Gc","Ga"),
+  "2-bar + headlights": [["Ga",0,"left"],["Gc",0,"right"],["Ra",1,"left"],["Rb",1,"right"]].map(([n,m,s])=>[n,`2-bar ${m?"touches the middle corner":"is at the outside end"}, headlights on the ${s}`,c=>pat(c,"2-bar").at.some(i=>i===2||i===3)===!!m&&on(c,"headlights")===s]),
+  "2-bar bookend + brackets": [["Gb",1,"right"],["Gd",1,"left"],["Ra",0,"left"],["Rb",0,"right"]].map(([n,o,s])=>[n,`Brackets ${o?"are the opposite color of":"are not opposite"} the bookend, 2-bar on the ${s}`,c=>opp(col(c,"brackets"),c.s[0])===!!o&&pair(c)===s]),
+  "alternating 3 + disjoint pair": [["Gb","Two of the three are on the right",c=>twoOf3(c)==="right"],["Gd","Two of the three are on the left",c=>twoOf3(c)==="left"]],
+  "disjoint pair + headlights": lr("Headlights","Gb","Gd"),
+  "2-bar + 3-bar": [["Ja","2-bar is at the left end of its face",c=>side(bars(c)[0])==="L"],["Jb","2-bar is at the right end of its face",c=>side(bars(c)[0])==="R"]],
+  "2-bar + 2-bar bookend": [["Ja","Both 2-bars are at the left end of their face",c=>bars(c).every(i=>side(i)==="L")],["Jb","Both 2-bars are at the right end of their face",c=>bars(c).every(i=>side(i)==="R")]],
+  "2-bar + 2-bar": [["Na","Both 2-bars are at the right end of their face",c=>bars(c).every(i=>side(i)==="R")],["Nb","Both 2-bars are at the left end of their face",c=>bars(c).every(i=>side(i)==="L")],["V","Both 2-bars touch the middle corner",c=>bars(c).join()==="1,3"],["Y","Both 2-bars are at the outside ends",c=>bars(c).join()==="0,4"]],
+  "alternating 3 + brackets": [["Ra","Two of the three are on the right",c=>twoOf3(c)==="right"],["Rb","Two of the three are on the left",c=>twoOf3(c)==="left"]],
+  "alternating 3 + headlights": [["Ua","The odd one out is on the right",c=>twoOf3(c)==="right"],["Ub","The odd one out is on the left",c=>twoOf3(c)==="left"]],
+  "3-bar + headlights": [["Ua",1,"right"],["Ua",0,"left"],["Ub",1,"left"],["Ub",0,"right"]].map(([n,o,s])=>[n,`Headlights on the ${s}, and the sticker between them ${o?"is the opposite color of":"is not opposite"} the 3-bar`,c=>on(c,"headlights")===s&&opp(c.s[s==="left"?1:4],col(c,"3-bar"))===!!o]),
+  "headlights + headlights": [["H","Each middle sticker is the opposite color of its headlights",c=>opp(c.s[0],c.s[1])&&opp(c.s[3],c.s[4])],["Z","The middle stickers are not opposite their headlights",c=>!opp(c.s[0],c.s[1])&&!opp(c.s[3],c.s[4])]]
+};
+const ruleFor = c => (RULES[c.key] || []).filter(r => r[2](c));
+const tell = c => ruleFor(c)[0]?.[1] ?? "The only PLL with this pattern";
+
+// ---------- Chart layout. Cells are [group, column, row]; regions are outlines on the grid lines ----------
+const CELLS = [["brackets + disjoint pair",2,1],["disjoint pair + disjoint pair",2,2],["brackets + brackets",3,2],
+  ["alternating 3",1,3],["alternating 3 + disjoint pair",2,3],["alternating 3 + brackets",3,3],["alternating 3 + headlights",0,4],["alternating 3 + alternating 3",1,4],
+  ["headlights + headlights",1,5],["disjoint pair + headlights",2,5],["brackets + headlights",3,5],["2-bar + headlights",1,6],["2-bar + disjoint pair + headlights",2,6],["2-bar + brackets + headlights",3,6],
+  ["3-bar + headlights",0,7],["2-bar + disjoint pair",2,7],["2-bar + brackets",3,7],["3-bar",0,8],["2-bar + 3-bar",1,8],["2-bar + bookends",2,8],["bookends + brackets",3,8],
+  ["3-bar + 3-bar",0,9],["2-bar + 2-bar + bookends",2,9],["bookends + brackets + brackets",3,9],["2-bar + 2-bar",0,10],["2-bar + 2-bar bookend",1,10],["2-bar bookend",2,10],["2-bar bookend + brackets",3,10]];
+const REGIONS = {
+  "disjoint pair":["dis",9,[[2,0],[3,0],[3,8],[2,8]]], "brackets":["bra",6,[[3,0],[4,0],[4,11],[3,11],[3,2],[2,2],[2,1],[3,1]]],
+  "alternating 3":["row",4,[[0,3],[4,3],[4,5],[0,5]]], "headlights":["row",7,[[0,4],[1,4],[1,5],[4,5],[4,7],[1,7],[1,8],[0,8]]],
+  "3-bar":["row",4,[[0,7],[2,7],[2,10],[0,10]]], "bookends":["row",4,[[2,8],[5,8],[5,10],[2,10]]], "2-bar bookend":["row",4,[[1,10],[5,10],[5,11],[1,11]]],
+  "2-bar":["two",8,[[1,6],[5,6],[5,8],[3,8],[3,10],[2,10],[2,11],[0,11],[0,10],[1,10]]]
+};
+const LABELS = [["Disjoint pair",2,0,"c"],["Brackets",3,0,"c"],["Alternating 3",0,3,"l"],["Headlights",0,5,"l"],["3-bar",1,7,"l"],["2-bar",4,6,"e",2],["Bookends",4,8,"e",2],["2-bar bookend",4,10,"e"]];
+
+{
+const $ = id => document.getElementById(id), CASES = buildCases();
+const groupOf = key => CASES.filter(c => c.key === key), cap = s => s[0].toUpperCase() + s.slice(1);
+const title = key => { const n = {}; key.split(" + ").forEach(p => n[p] = (n[p] || 0) + 1); return cap(Object.entries(n).map(([p, k]) => k > 1 ? `two ${p === "headlights" ? "sets of headlights" : p === "brackets" ? "sets of brackets" : p === "alternating 3" ? p + "s" : p + "s"}` : p).join(" + ")); };
+
+// ---------- Drawing ----------
+const PAINT = {F:"#ff8a00",R:"#1660e0",B:"#d3122e",L:"#12a150"}, spin = (c, k) => RING[(RING.indexOf(c) + k) % 4];
+function cube(s, { full, marks, k = 0, blank } = {}) {
+  const P = (x, y, z) => [(x - z) * .866, (x + z) * .31 - y], h = full ? 3 : 1;
+  const quad = (pts, fill) => `<path d="M${pts.map(p => p.map(n => n.toFixed(2)).join(" ")).join("L")}Z" fill="${fill}" stroke="${fill}" stroke-width=".1" stroke-linejoin="round"/>`;
+  const e = .1, a = i => i - 1.5 + e, b = i => i - .5 - e;
+  let o = quad([P(-1.5,0,-1.5),P(1.5,0,-1.5),P(1.5,0,1.5),P(1.5,-h,1.5),P(-1.5,-h,1.5),P(-1.5,0,1.5)], "#111") + quad([P(1.5,0,1.5),P(1.5,0,-1.5),P(1.5,-h,-1.5),P(1.5,-h,1.5)], "#111");
+  for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) o += quad([P(a(i),0,a(j)),P(b(i),0,a(j)),P(b(i),0,b(j)),P(a(i),0,b(j))], "#ffd91a");
+  const F = (i, y) => [P(a(i),-y-e,1.5),P(b(i),-y-e,1.5),P(b(i),-y-1+e,1.5),P(a(i),-y-1+e,1.5)], R = (i, y) => [P(1.5,-y-e,1.5-i-e),P(1.5,-y-e,.5-i+e),P(1.5,-y-1+e,.5-i+e),P(1.5,-y-1+e,1.5-i-e)];
+  for (let y = 0; y < h; y++) for (let i = 0; i < 3; i++) { o += quad(F(i, y), y || blank || s[i] === "-" ? "#57545e" : PAINT[spin(s[i], k)]); o += quad(R(i, y), y || blank || s[i+3] === "-" ? "#57545e" : PAINT[spin(s[i+3], k)]); }
+  (marks || []).forEach((p, n) => p.at.forEach(i => {
+    const [x, y] = i < 3 ? P(i - 1, -.5, 1.5) : P(1.5, -.5, 4 - i);
+    o += n === 0 ? `<circle cx="${x}" cy="${y}" r=".2" fill="#fff" stroke="#111" stroke-width=".07"/>` : n === 1 ? `<circle cx="${x}" cy="${y}" r=".19" fill="none" stroke="#111" stroke-width=".24"/><circle cx="${x}" cy="${y}" r=".19" fill="none" stroke="#fff" stroke-width=".11"/>` : `<path d="M${x-.19} ${y+.16}h.38L${x} ${y-.2}z" fill="#fff" stroke="#111" stroke-width=".07"/>`;
+  }));
+  return `<svg class="cube" viewBox="-2.75 -1.08 5.5 ${full ? 5.16 : 3.16}" aria-hidden="true">${o}</svg>`;
+}
+
+// ---------- Saved times (this browser only) ----------
+const KEY = "two-sided-pll-v1"; let saved = { cases: {}, recent: [], set: "all", look: "0" };
+try { saved = { ...saved, ...JSON.parse(localStorage.getItem(KEY)) }; } catch {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch {} };
+const median = a => { const b = a.slice().sort((x, y) => x - y), m = b.length >> 1; return b.length % 2 ? b[m] : (b[m-1] + b[m]) / 2; };
+const sec = ms => (ms / 1000).toFixed(1) + " s";
+const best = c => { const r = saved.cases[c.id]; return r && r.t.length ? median(r.t) : null; };
+
+// ---------- Chart ----------
+function drawChart() {
+  document.querySelectorAll(".cell,.lab").forEach(e => e.remove());
+  $("grid").insertAdjacentHTML("beforeend", LABELS.map(([t, x, y, k, n = 1]) => `<div class="lab ${k}" style="grid-area:${y+1}/${x+1}/span ${n}">${t}</div>`).join("") + CELLS.map(([key, x, y]) => {
+    const cs = groupOf(key), twice = key.split(" + ").find((p, i, a) => a.indexOf(p) !== i);
+    return `<button class="cell" data-key="${key}" aria-label="${title(key)}: ${cs.map(c => c.name).join(", ")}" style="grid-area:${y+1}/${x+1}">${cs.map(c => `<figure>${cube(c.s)}${c.name}${best(c) ? `<small>${sec(best(c))}</small>` : ""}</figure>`).join("")}${twice ? `<span class="twice">${title(twice + " + " + twice)}</span>` : ""}</button>`;
+  }).join(""));
+  outline();
+}
+function outline() {
+  const cs = getComputedStyle($("grid")), lines = t => t.split(" ").reduce((a, n) => [...a, a.at(-1) + parseFloat(n)], [0]);
+  const X = lines(cs.gridTemplateColumns), Y = lines(cs.gridTemplateRows);
+  $("regions").innerHTML = Object.values(REGIONS).map(([tone, inset, pts]) => {
+    const N = pts.length, dir = (a, b) => [Math.sign(b[0]-a[0]), Math.sign(b[1]-a[1])];
+    const v = pts.map((p, i) => { const d = dir(pts[(i+N-1)%N], p), e = dir(p, pts[(i+1)%N]); return [X[p[0]] + inset * (-d[1] - e[1]), Y[p[1]] + inset * (d[0] + e[0])]; });
+    const near = (a, b) => { const l = Math.hypot(b[0]-a[0], b[1]-a[1]), r = Math.min(14, l / 2) / l; return [a[0] + (b[0]-a[0]) * r, a[1] + (b[1]-a[1]) * r]; };
+    const path = v.map((p, i) => `${i ? "L" : "M"}${near(p, v[(i+N-1)%N])}Q${p} ${near(p, v[(i+1)%N])}`).join("") + "Z";
+    return tone === "row" ? `<path d="${path}" fill="var(--row)" stroke="var(--line)"/>` : `<path d="${path}" fill="var(--${tone})" fill-opacity=".17" stroke="var(--${tone})"/>`;
+  }).join("");
+}
+$("pats").innerHTML = [["3-bar","RRR---"],["Alternating 3","R-R-R-"],["2-bar bookend","RR---R"],["Headlights","R-R---"],["Bookends","R----R"],["2-bar","RR----"],["Brackets","-R-R--"],["Disjoint pair","R---R-"]].map(([n, s]) => `<div>${cube(s)}${n}</div>`).join("");
+const algText = c => c.name === "Solved" ? "Nothing to do" : (c.auf ? c.auf + " then " : "") + ALGS[c.name];
+$("grid").onclick = e => {
+  const key = e.target.closest(".cell")?.dataset.key; if (!key) return;
+  const cs = groupOf(key);
+  $("group").innerHTML = `<div class="bar"><h2>${title(key)}</h2><button data-x aria-label="Close">Close</button></div><p class="key">${cs[0].pats.map((p, i) => `${["Dots","Rings","Triangles"][i]}: ${p.name}`).join(" · ")}</p>` +
+    cs.map(c => `<div class="case">${cube(c.s, { marks: c.pats.slice().sort((a, b) => cs[0].pats.findIndex(p => p.name === a.name) - cs[0].pats.findIndex(p => p.name === b.name)) })}<div><h3>${c.name}</h3><p>${cs.every(d => d.name === c.name) ? tellSame(cs) : tell(c)}</p><p class="alg">${algText(c)}</p></div></div>`).join("") +
+    (key === "3-bar + 3-bar" ? "" : `<button class="main" data-go="${key}">Practice these</button>`);
+  $("group").showModal(); $("group").scrollTop = 0;
+};
+const tellSame = cs => cs[0].name === "Solved" ? "Both sides solid" : `Always ${cs[0].name}`;
+$("group").onclick = e => {
+  if (e.target === $("group") || e.target.closest("[data-x]")) $("group").close();
+  const go = e.target.closest("[data-go]"); if (go) { $("group").close(); $("set").value = saved.set = "g:" + go.dataset.go; save(); reset(); location.hash = "train"; }
+};
+
+// ---------- Trainer ----------
+const DRILL = CASES.filter(c => c.name !== "Solved");
+const NAMES = "Aa Ab Ja Jb E F H Na Nb Ra Rb T V Y Ga Gb Gc Gd Ua Ub Z".split(" ");
+let phase = "idle", now = null, turnK = 0, t0 = 0, took = 0, typed = "", timer = 0, last = [];
+$("keys").innerHTML = NAMES.map(n => `<button data-n="${n}">${n}</button>`).join("");
+$("set").innerHTML = `<option value="all">All cases</option><option value="slow">My 12 slowest</option><optgroup label="One pattern">${Object.keys(REGIONS).map(p => `<option value="f:${p}">${cap(p)}</option>`).join("")}</optgroup><optgroup label="One group">${CELLS.filter(c => c[0] !== "3-bar + 3-bar").map(([k]) => `<option value="g:${k}">${title(k)}</option>`).join("")}</optgroup>`;
+$("set").value = saved.set; if (!$("set").value) $("set").value = saved.set = "all"; $("look").value = saved.look;
+// Slow or missed cases score higher and come up more often. A new case counts as 3 seconds.
+const score = c => { const r = saved.cases[c.id]; return r ? ((best(c) ?? 5000) / 1000) * (1 + 3 * r.miss) : 3; };
+function pool() {
+  const s = $("set").value;
+  if (s === "slow") return DRILL.slice().sort((a, b) => score(b) - score(a)).slice(0, 12);
+  return s === "all" ? DRILL : DRILL.filter(c => s[0] === "g" ? c.key === s.slice(2) : c.pats.some(p => p.name === s.slice(2)));
+}
+function pick() {
+  let p = pool(); const fresh = p.filter(c => !last.includes(c.id)); if (fresh.length) p = fresh;
+  let r = Math.random() * p.reduce((a, c) => a + score(c) ** 1.5, 0);
+  const c = p.find(c => (r -= score(c) ** 1.5) <= 0) || p[0];
+  last = [...last, c.id].slice(-Math.min(4, Math.max(0, pool().length - 2))); if (pool().length <= 2) last = []; return c;
+}
+const stage = h => $("stage").innerHTML = h;
+const mark = () => $("keys").querySelectorAll("button").forEach(b => b.className = "");
+function reset() { clearTimeout(timer); phase = "idle"; now = null; typed = ""; last = []; mark(); $("told").innerHTML = ""; stage(`<span><strong>Start</strong><br><span class="kb">Space</span></span>`); }
+function next() {
+  clearTimeout(timer); mark(); typed = ""; now = pick(); turnK = Math.floor(Math.random() * 4); phase = "look";
+  stage(cube(now.s, { full: true, k: turnK })); $("told").innerHTML = `<p>Tap the cube when you know it<span class="kb">, or press Space</span></p>`;
+  t0 = performance.now();
+  if (+$("look").value) timer = setTimeout(() => stage(cube(now.s, { full: true, blank: true })), +$("look").value);
+}
+function stop() { took = performance.now() - t0; clearTimeout(timer); phase = "answer"; stage(cube(now.s, { full: true, blank: true })); $("told").innerHTML = `<p class="r">${sec(took)}</p><p>Which one?</p>`; }
+function answer(n) {
+  if (phase === "idle" || phase === "result") return;
+  if (phase === "look") stop();
+  phase = "result"; const ok = n === now.name;
+  if (took < 30000 || !ok) { // a half-minute pause isn't recognition
+    const r = saved.cases[now.id] ??= { t: [], miss: 0, n: 0 };
+    r.n++; r.miss = r.miss * .6 + (ok ? 0 : .4); if (ok) r.t = [...r.t, Math.round(took)].slice(-5);
+    saved.recent = [...saved.recent, [ok ? 1 : 0, Math.round(took)]].slice(-20); save();
+  }
+  stage(cube(now.s, { full: true, k: turnK, marks: now.pats }));
+  $("keys").querySelector(`[data-n=${now.name}]`).className = "right"; if (!ok) $("keys").querySelector(`[data-n=${n}]`).className = "wrong";
+  const solo = groupOf(now.key).every(c => c.name === now.name);
+  $("told").innerHTML = `<p class="r ${ok ? "good" : "bad"}">${ok ? `${now.name} in ${sec(took)}` : `${now.name}, not ${n}`}</p><p><b>${title(now.key)}.</b> ${solo ? `Always ${now.name}` : tell(now)}.</p><p class="alg">${algText(now)}</p>`;
+  recent(); if (ok) timer = setTimeout(next, 1600);
+}
+function recent() {
+  const r = saved.recent, good = r.filter(x => x[0]).map(x => x[1]);
+  $("recent").textContent = r.length ? `Last ${r.length}: ${Math.round(good.length / r.length * 100)}% right${good.length ? `, ${sec(median(good))} typical` : ""}` : "";
+  $("clear").hidden = !r.length;
+}
+const press = () => phase === "look" ? stop() : phase === "answer" ? 0 : next();
+$("stage").onclick = press;
+$("keys").onclick = e => { const n = e.target.dataset.n; if (n) phase === "result" || phase === "idle" ? next() : answer(n); };
+$("set").onchange = $("look").onchange = () => { saved.set = $("set").value; saved.look = $("look").value; save(); reset(); };
+let sure = 0;
+$("clear").onclick = () => { if (!sure) { sure = setTimeout(() => { sure = 0; $("clear").textContent = "Clear my times"; }, 4000); $("clear").textContent = "Really clear them?"; return; } clearTimeout(sure); sure = 0; $("clear").textContent = "Clear my times"; saved.cases = {}; saved.recent = []; save(); recent(); reset(); };
+addEventListener("keydown", e => {
+  if ($("train").hidden || e.ctrlKey || e.metaKey || e.altKey || e.target.tagName === "SELECT") return;
+  if (e.key === " " || e.key === "Enter") { if (e.target.closest("nav,#clear")) return; e.preventDefault(); if (!e.repeat) press(); return; }
+  if (!/^[a-z]$/i.test(e.key) || e.repeat || (phase !== "look" && phase !== "answer")) return;
+  if (phase === "look") stop(); // the first letter stops the clock
+  const k = e.key.toLowerCase(), two = cap(typed + k), hit = typed && NAMES.includes(two) ? two : NAMES.includes(k.toUpperCase()) ? k.toUpperCase() : null;
+  if (hit) answer(hit); else { typed = NAMES.some(n => n[0] === k.toUpperCase()) ? k : ""; if (typed) $("told").innerHTML = `<p class="r">${sec(took)}</p><p>${typed.toUpperCase()}…</p>`; }
+});
+document.addEventListener("visibilitychange", () => { if (document.hidden && phase !== "idle") reset(); });
+
+function show() {
+  const train = location.hash === "#train"; $("train").hidden = !train; $("chart").hidden = train;
+  document.querySelectorAll("nav a").forEach(a => a.hash === (train ? "#train" : "#chart") ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
+  if (!train) { reset(); drawChart(); }
+  scrollTo(0, 0);
+}
+addEventListener("hashchange", show);
+const sizes = new ResizeObserver(() => { if (!$("chart").hidden) outline(); }); sizes.observe($("grid"));
+reset(); recent(); show();
+}
+</script>
+</body>
+</html>
