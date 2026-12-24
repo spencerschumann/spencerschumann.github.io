@@ -41,6 +41,7 @@ grid-template-rows:calc(var(--tab) - 4px) calc(7*var(--gap)) minmax(var(--diamon
 #regions{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}
 #regions path{stroke-width:1.4}#regions .row{stroke-width:2.4}
 #regions .row{fill:light-dark(#1a181f,#fff);fill-opacity:.05;stroke:light-dark(#3d3947,#d6d1df)}
+#regions .covered{fill:none;stroke:light-dark(#b5b2bc,#66626f);stroke-width:2.8}
 #regions .dis{fill:var(--dis);stroke:var(--dis)}#regions .two{fill:var(--two);stroke:var(--two)}#regions .bra{fill:var(--bra);stroke:var(--bra)}
 #regions .dis,#regions .two,#regions .bra{fill-opacity:.07}
 #regions .solid{fill-opacity:1}#regions .solid.row{fill:light-dark(#3d3947,#d6d1df)}
@@ -335,9 +336,16 @@ function outline() {
     if (side < 0) p.reverse(); // the bent headlights outline runs the other way
     return [1, 2, 3].map(i => `L${near(p[i], p[i-1])}Q${p[i]} ${near(p[i], p[i+1])}`).join("") + (side < 0 ? "L" + p[4] : "");
   };
+  // The gray regions stack like translucent cards: an edge covered by a later card shows through in a lighter gray
+  let under = "", card = 0;
   $("regions").innerHTML = TEXTURE + Object.values(REGIONS).map(([tone, pts]) => {
     const v = pts.map(([x, y, dx, dy]) => [X[x] + g * dx, Y[y] + g * dy]), N = v.length;
     const d = v.map((q, i) => pts[i][4] === "skip" ? "" : pts[i][4] === "diamond" ? diamond(tone === "dis" ? 1 : -1) : (i ? "L" : "M") + (pts[i][4] ? q : `${near(q, v[(i+N-1)%N])}Q${q} ${near(q, v[(i+1)%N])}`)).join("") + "Z", fill = { dis: "dots", two: "hatch", bra: "counter" }[tone];
+    if (tone === "row") {
+      const covered = under && `<clipPath id="card${++card}"><path d="${d}"/></clipPath><path class="covered" clip-path="url(#card${card})" d="${under}"/>`;
+      under += d;
+      return covered + `<path class="row" d="${d}"/>`;
+    }
     return (fill ? `<path class="texture" fill="url(#${fill})" d="${d}"/>` : "") + `<path class="${tone}" d="${d}"/>`;
   }).join("");
   // Tabs are painted here with the outlines, so the two always line up. The buttons on top hold the words
