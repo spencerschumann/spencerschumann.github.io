@@ -37,11 +37,11 @@ svg.cube{display:block;width:100%;height:auto}
 #mapbox{container-type:inline-size}
 #map{--diamond:178px;--rise:15px;--mid:116px;--lane:34px;--gap:6px;--tab:34px;--cube:calc((100cqw - var(--lane) - 28.75*var(--gap))/5);position:relative;display:grid;
 grid-template-columns:calc(3.5*var(--gap)) var(--cube) calc(6.5*var(--gap)) var(--cube) calc(4.5*var(--gap)) var(--cube) calc(4.5*var(--gap)) var(--cube) calc(4.5*var(--gap)) var(--cube) calc(5.25*var(--gap)) var(--lane);
-grid-template-rows:calc(var(--tab) - 4px) calc(7*var(--gap)) minmax(var(--diamond),auto) calc(9*var(--gap)) auto calc(2*var(--gap)) auto calc(5.5*var(--gap)) auto calc(5*var(--gap)) auto calc(5*var(--gap)) auto calc(6.5*var(--gap)) minmax(var(--mid),auto) calc(10*var(--gap)) auto calc(2*var(--gap)) auto calc(5.5*var(--gap)) auto calc(5*var(--gap)) auto calc(2*var(--gap))}
+grid-template-rows:calc(var(--tab) - 4px) calc(7*var(--gap)) minmax(var(--diamond),auto) calc(9*var(--gap)) auto calc(2*var(--gap)) auto calc(7*var(--gap)) auto calc(5*var(--gap)) auto calc(5*var(--gap)) auto calc(6.5*var(--gap)) minmax(var(--mid),auto) calc(10*var(--gap)) auto calc(2*var(--gap)) auto calc(5.5*var(--gap)) auto calc(5*var(--gap)) auto calc(2*var(--gap))}
 #regions{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}
 #regions path{stroke-width:1.4}#regions .row{stroke-width:2.4}
 #regions .row{fill:light-dark(#1a181f,#fff);fill-opacity:.05;stroke:light-dark(#3d3947,#d6d1df)}
-#regions .covered{fill:none;stroke:light-dark(#b5b2bc,#66626f);stroke-width:2.8}
+#regions .covered{fill:none;stroke:light-dark(#8d8996,#8a8694);stroke-width:2.8}
 #regions .dis{fill:var(--dis);stroke:var(--dis)}#regions .two{fill:var(--two);stroke:var(--two)}#regions .bra{fill:var(--bra);stroke:var(--bra)}
 #regions .dis,#regions .two,#regions .bra{fill-opacity:.07}
 #regions .solid{fill-opacity:1}#regions .solid.row{fill:light-dark(#3d3947,#d6d1df)}
@@ -75,19 +75,31 @@ dialog .bar{flex-wrap:nowrap;align-items:flex-start}dialog .bar button{flex:none
 
 #train{display:grid;justify-items:center;gap:14px;padding-bottom:32px}
 .opts{display:flex;flex-wrap:wrap;gap:10px 18px;width:100%;justify-content:center}
-.opts label{display:flex;gap:8px;align-items:center}.opts select{max-width:210px;font-size:16px}
-#stage{width:100%;max-width:640px;min-height:clamp(250px,42vh,350px);background:var(--card);border:0;border-radius:18px;display:grid;place-items:center;padding:16px}
-#stage .cube{width:min(300px,64vw)}
+.opts select{width:210px;font-size:16px}
+#stage{width:100%;max-width:640px;min-height:clamp(230px,38vh,340px);background:var(--card);border:0;border-radius:18px;display:grid;place-items:center;padding:16px}
+#stage .cube{width:min(300px,64vw,36vh)}
 #stage strong{font-size:22px}
-#told{min-height:128px;width:100%;max-width:640px;text-align:center}
-#told p{margin:2px 0}#told .r{font-size:24px;font-weight:800}
+#told{min-height:92px;width:100%;max-width:640px;text-align:center}
+#told p{margin:2px 0;text-wrap:balance}#told .soft{color:var(--soft)}#told .r{font-size:24px;font-weight:800}
 .good{color:var(--ok)}.bad{color:var(--no)}
-#keys{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;width:100%;max-width:640px}
-#keys button{padding:0;font-weight:600;min-height:48px}
+#keys{display:grid;grid-template-columns:repeat(var(--cols,7),minmax(0,1fr));gap:6px;width:100%;max-width:640px}
+#keys button{padding:0;font-weight:600;min-height:48px;position:relative}
+#keys .pick{display:grid;justify-items:center;align-content:center;gap:4px;padding:7px 2px;font-size:14px;line-height:1.15}#keys .pick svg{width:64px}
+#keys .pick em{position:absolute;right:6px;top:3px;font-style:normal;font-size:13px;font-weight:800}#keys .all{grid-column:1/-1}
+#keys button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 #keys button.right{background:var(--ok);color:var(--bg);border-color:var(--ok)}#keys button.wrong{background:var(--no);color:var(--bg);border-color:var(--no)}
+#steps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;width:100%;max-width:640px}
+#steps button{border:0;background:var(--card);padding:6px 2px;font-size:14px;line-height:1.15;font-weight:600;display:grid;gap:2px;align-content:start;justify-items:center}#steps b{font-weight:800;font-size:16px}
+#steps button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#known{display:grid;gap:4px;width:100%;max-width:640px;font-size:14px;color:var(--soft);text-align:center}#known i{height:6px;border-radius:3px;background:var(--card);overflow:hidden}#known b{display:block;height:100%;background:var(--ok)}
+#stage .pair{display:grid;grid-template-columns:1fr 1fr;gap:4px 20px;width:100%;text-align:center;font-weight:600}#stage .pair p{margin:2px 0 0;font-weight:400;font-size:14px;line-height:1.3}#stage .pair b{display:block;font-size:20px;font-weight:800;margin-top:6px}#stage .pair .cube{width:min(200px,100%);margin:auto}
+#stage .moves{font-size:clamp(22px,5.6vw,30px);font-weight:600;line-height:1.5;word-spacing:.18em;max-width:17em;text-wrap:balance}
+#stage .lesson{width:100%;max-width:460px;text-align:left}.lesson h2{margin:0 0 8px;font-size:20px;line-height:1.2;font-weight:800;text-align:center}
+#stage .lesson .cube{width:84px}.lesson .tie{grid-template-columns:84px 44px 1fr;gap:0 12px;padding:6px 0;font-size:18px;font-weight:400;border-color:var(--rule)}.lesson .tie p{font-size:14px;line-height:1.3}.lesson .sure{grid-template-columns:auto 1fr}
+.edit{display:grid;grid-template-columns:84px minmax(0,1fr);gap:2px 16px;align-items:center;padding:12px 0;border-top:1px solid var(--rule)}.edit figure{margin:0;text-align:center;font-weight:800}
+.edit textarea{display:block;resize:none;field-sizing:content;line-height:1.35;font:inherit;color:inherit;width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:9px 12px}.edit textarea[aria-invalid=true]{border-color:var(--no)}.edit p{margin:4px 0 0;font-size:14px;color:var(--no)}.edit p:empty{display:none}.edit p button,#foot button{border:0;background:none;text-decoration:underline;padding:0 6px}
 #foot{color:var(--soft);display:flex;gap:16px;align-items:center;flex-wrap:wrap;justify-content:center}
-#clear{border:0;text-decoration:underline;padding:0 6px}
-@media(max-width:560px){.case{grid-template-columns:104px minmax(0,1fr)}.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}.opts label{display:block}.opts select{width:100%;padding:0 8px}#stage{min-height:236px;padding:8px}#stage .cube{width:min(230px,60vw)}#train{gap:8px}h1{font-size:23px}nav a{padding:9px 13px}}
+@media(max-width:560px){#steps button,#keys .pick{font-size:12px}#steps{gap:4px}#told{min-height:66px;line-height:1.35}.case{grid-template-columns:104px minmax(0,1fr)}.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}.opts select{width:100%;padding:0 8px}#stage{min-height:204px;padding:8px}#stage .cube{width:min(212px,56vw)}#keys button{min-height:44px}#keys .pick{padding:4px 2px;gap:2px}#keys .pick svg{width:54px}#train{gap:8px}h1{font-size:23px}nav a{padding:9px 13px}}
 @media(hover:none){.kb{display:none}}
 
 #sheet,#online{display:none}
@@ -124,11 +136,13 @@ dialog .bar{flex-wrap:nowrap;align-items:flex-start}dialog .bar button{flex:none
 <div id="mapbox"><div id="map"></div></div></section>
 <section id="sheet"></section>
 <section id="train" hidden>
-<div class="opts"><label>Practice <select id="set"></select></label><label>Look for <select id="look"><option value="0">As long as I need</option><option value="3000">3 seconds</option><option value="1500">1.5 seconds</option><option value="700">0.7 seconds</option></select></label></div>
+<div id="steps" role="group" aria-label="Steps"></div>
+<div class="opts"><select id="set" aria-label="What to practice"></select><select id="look" aria-label="How long the cube shows"><option value="0">No time limit</option><option value="3000">3 second look</option><option value="1500">1.5 second look</option><option value="700">0.7 second look</option></select><select id="mess" aria-label="Scrambles"><option value="relay">Short scrambles</option><option value="full">Bottom stays solved</option></select></div>
+<div id="known"><i><b></b></i><span></span></div>
 <button id="stage"></button><div id="told" aria-live="polite"></div><div id="keys"></div>
-<div id="foot"><span id="recent"></span><button id="clear">Clear my times</button></div></section>
+<div id="foot"><span id="recent"></span><button id="mine">My algs</button><button id="clear">Clear my times</button></div></section>
 </main>
-<dialog id="group"></dialog>
+<dialog id="group"></dialog><dialog id="algs"></dialog>
 <script>
 // ---------- Cube engine: every case is made by running its algorithm backwards ----------
 const ALGS = {
@@ -146,7 +160,7 @@ const ALGS = {
   Z:"(M2 U M2 U) (M' U2) (M2 U2 M')"
 };
 // Stickers are [position, facing, color]. x = right, y = up, z = toward you.
-const AXIS = {R:[0,1,-1],L:[0,-1,1],U:[1,1,-1],D:[1,-1,1],F:[2,1,-1],B:[2,-1,1],M:[0,0,1],x:[0,9,-1],y:[1,9,-1],z:[2,9,-1]};
+const AXIS = {R:[0,1,-1],L:[0,-1,1],U:[1,1,-1],D:[1,-1,1],F:[2,1,-1],B:[2,-1,1],M:[0,0,1],E:[1,0,1],S:[2,0,-1],x:[0,9,-1],y:[1,9,-1],z:[2,9,-1]};
 function turn(v, axis, dir) { // quarter turn, right-handed when dir = 1
   const a = (axis + 1) % 3, b = (axis + 2) % 3, r = v.slice();
   r[a] = -dir * v[b]; r[b] = dir * v[a]; return r;
@@ -158,11 +172,15 @@ function solvedCube() {
   }
   return out;
 }
-const parse = alg => alg.replace(/[()]/g, " ").trim().split(/\s+/).filter(Boolean);
+// Reads the usual notation: primes, doubles, slices, wide turns (r or Rw), rotations, and (group)2
+const MOVE = /([RLUDFB]w|[RLUDFBMESrludfbxyzXYZ])([23]?'?|'[23]?)/g;
+const plain = alg => { let a = alg.replace(/[’‘´`′]/g, "'").replace(/\[/g, "(").replace(/\]/g, ")"), b; while ((b = a.replace(/\(([^()]*)\)(\d)/g, (_, g, n) => (g + " ").repeat(n))) !== a) a = b; return a.replace(/[(),.\s]+/g, " "); };
+const parse = alg => [...plain(alg).matchAll(MOVE)].map(([, m, n]) => { const three = n.includes("3"), back = n.includes("'") !== three; return (m[1] ? m[0].toLowerCase() : /[XYZ]/.test(m) ? m.toLowerCase() : m) + (n.includes("2") ? "2" : back ? "'" : ""); });
+const unread = alg => plain(alg).replace(MOVE, "").trim();
 function run(cube, moves) {
   for (const m of moves) {
-    const [ax, layer, dir] = AXIS[m[0]], n = m.includes("2") ? 2 : 1, d = m.includes("'") ? -dir : dir;
-    for (let k = 0; k < n; k++) cube = cube.map(s => layer === 9 || s[0][ax] === layer ? [turn(s[0], ax, d), turn(s[1], ax, d), s[2]] : s);
+    const wide = /[rludfb]/.test(m[0]), [ax, layer, dir] = AXIS[wide ? m[0].toUpperCase() : m[0]], n = m.includes("2") ? 2 : 1, d = m.includes("'") ? -dir : dir;
+    for (let k = 0; k < n; k++) cube = cube.map(s => layer === 9 || s[0][ax] === layer || (wide && s[0][ax] === 0) ? [turn(s[0], ax, d), turn(s[1], ax, d), s[2]] : s);
   }
   return cube;
 }
@@ -193,11 +211,17 @@ function buildCases() {
       if (seen[id]) continue;
       seen[id] = 1;
       // k turns were added, so take them off again before the algorithm
-      cases.push({ id: name + id, name, s, auf: ["", "U'", "U2", "U"][k], pats: patterns(s), key: patterns(s).map(p => p.name).sort().join(" + ") });
+      cases.push({ id: name + id, name, s, auf: ["", "U'", "U2", "U"][k], cube: run(start, Array(k).fill("U")), pats: patterns(s), key: patterns(s).map(p => p.name).sort().join(" + ") });
     }
   }
   return cases;
 }
+const isSolved = cube => { const f = {}; return cube.every(s => (f[s[1].join()] ??= s[2]) === s[2]); };
+// Solved but for a last turn of the top layer, wherever the algorithm's rotations left it
+const nearlySolved = cube => { const n = cube.find(s => s[2] === "U" && s[0].join() === s[1].join())[1], ax = n.findIndex(Boolean), face = Object.keys(AXIS).find(m => AXIS[m][0] === ax && AXIS[m][1] === n[ax]); return [0, 1, 2, 3].some(k => isSolved(run(cube, Array(k).fill(face)))); };
+const TURNS = ["", "U", "U2", "U'"];
+// The turns of the top layer after which this algorithm solves the case as you see it
+const turnsFor = (c, alg) => TURNS.filter(u => nearlySolved(run(c.cube, [...(u ? [u] : []), ...parse(alg)])));
 
 // ---------- Tie-breakers. Each rule is [names, words, test]; the test is checked against the cube ----------
 const pat = (c, n) => c.pats.find(p => p.name === n), on = (c, n) => pat(c, n).at.every(i => i < 3) ? "left" : "right";
@@ -255,17 +279,81 @@ const CELLS = [["near-bookends + near-bookends",1,0,1,1],["bent headlights + nea
   ["2-bar + 3-bar",0,7,1,2],["2-bar + bookends",1,7,2,1],["2-bar + 2-bar + bookends",1,8,2,1],["bent headlights + bookends",3,7,2,1],["bent headlights + bent headlights + bookends",3,8,2,1],
   ["2-bar + thick bookend",1,9,2,1],["bent headlights + thick bookend",3,9,2,1],["thick bookend",1,10,4,1]];
 // Corners are [column line, row line, nudge x, nudge y]. The nudges keep outlines that share a gutter apart, except that
-// neighboring gray regions share one line. A fifth value of 1 squares a corner that meets a tab. "diamond" and "skip" mark the arms around the E cases, where the two outlines cross to form a rounded diamond.
+// gray regions that touch without overlapping share one line. A fifth value of 1 squares a corner that meets a tab. "diamond" and "skip" mark the arms around the E cases, where the two outlines cross to form a rounded diamond.
 const REGIONS = {
   "3-bar": ["row", [[0,1,-1.5,0,1],[1,1,-2,0,1],[1,9,-2,0],[0,9,-1.5,0]]],
-  "headlights": ["row", [[0,3,.5,0],[5,3,2.6,0,1],[5,6,2.6,-1,1],[0,6,.5,-1]]],
-  "alternating 3": ["row", [[1,1,-2,2.5],[5,1,2.6,2.5,1],[5,3,2.6,0,1],[4,3,-1,0],[4,4,-1,0],[2,4,1,0],[2,3,1,0],[1,3,-2,0]]],
+  "headlights": ["row", [[0,3,.5,1.5],[5,3,2.6,1.5,1],[5,6,2.6,-1,1],[0,6,.5,-1]]],
+  "alternating 3": ["row", [[1,1,-2,2.5],[5,1,2.6,2.5,1],[5,3,2.6,-1.5,1],[4,3,-1,-1.5],[4,4,-1,0],[2,4,1,0],[2,3,1,-1.5],[1,3,-2,-1.5]]],
   "bookends": ["row", [[1,7,-2,0],[5,7,2.6,0,1],[5,9,2.6,0,1],[1,9,-2,0]]],
   "thick bookend": ["row", [[1,9,-2,0],[5,9,2.6,0,1],[5,11,2.6,0,1],[1,11,-2,0]]],
   "near-bookends": ["dis", [[1,0,2,-3,1],[3,0,-1,-3,1],[4,0,-1,-3,"diamond"],[4,1,-1,-2,"skip"],[2,1,-1,-2,"skip"],[2,7,-1,-3],[1,7,2,-3]]],
   "2-bar": ["two", [[1,5,0,0],[5,5,-1.4,0],[5,7,-1.4,-3],[3,7,-1,-3],[3,10,-1,0],[0,10,.5,0,1],[0,7,.5,-3],[1,7,0,-3]]],
   "bent headlights": ["bra", [[3,0,1,-3,1],[5,0,.6,-3,1],[5,6,.6,1.5],[5,6,2.6,1.5,1],[5,7,2.6,-2.5,1],[5,7,.6,-2.5],[5,10,.6,0],[3,10,1,0],[3,7,1,3],[4,7,1,3],[4,1,1,-2,"skip"],[2,1,1,-2,"skip"],[2,0,1,-3,"diamond"]]]
 };
+
+// ---------- Training plan: six steps, each starting with a few cases and adding the next group once those are known ----------
+const STEPS = { first: ["Main pattern", 2000], all: ["All patterns", 4000], letter: ["PLL letter", 2500], name: ["Full name", 3000], turn: ["First turn", 3000], solve: ["Solve", 10000] }; // [label, how fast counts as known]
+const kinds = c => [...new Set(inOrder(c.key))], byPattern = m => m === "first" || m === "all";
+const needed = turns => turns.includes("") ? [""] : turns; // H and N work after any turn, so the quick answer is none
+// Every answer that is right. The main pattern is any of the five to look for first, or whatever is there when none of them is
+const rightFor = (m, c, alg) => m === "first" ? (kinds(c).some(p => MAIN.includes(p)) ? kinds(c).filter(p => MAIN.includes(p)) : kinds(c))
+  : m === "all" ? [inOrder(c.key).join(" + ")] : m === "letter" ? [c.name[0]] : m === "turn" ? needed(turnsFor(c, alg)) : [c.name];
+const drillFor = (m, cases) => cases.filter(c => c.name !== "Solved");
+// Batches of groups in the order they join. Patterns: one kind, then two, then three. Names: by the first pattern to look for
+function batches(m, cases) {
+  const keys = [...new Set(drillFor(m, cases).map(c => c.key))];
+  if (byPattern(m)) return [1, 2, 3].map(n => keys.filter(k => new Set(k.split(" + ")).size === n));
+  const rank = k => ORDER.indexOf(inOrder(k)[0]) * 10 + k.split(" + ").length;
+  keys.sort((a, b) => rank(a) - rank(b));
+  return [keys.slice(0, 3), ...keys.slice(3).map(k => [k])];
+}
+// How alike two cases look: the same group first, then shared patterns, then matching stickers
+const alike = (a, b) => (a.key === b.key ? 20 : 0) + 3 * a.pats.filter(p => b.pats.some(q => q.name === p.name)).length + [...shape(a.s)].filter((x, i) => x === shape(b.s)[i]).length;
+// A set with only a few possible answers would give itself away, so it gets company: its look-alikes, or everything if those don't help
+function company(m, focus, cases, answer) {
+  const count = list => new Set(list.map(answer)).size;
+  if (count(focus) > 3) return [];
+  const rest = drillFor(m, cases).filter(c => !focus.includes(c)), near = rest.filter(c => focus.some(f => f.pats.some(p => c.pats.some(q => q.name === p.name))));
+  return count([...focus, ...near]) > 3 ? near : rest;
+}
+// Scrambles that reach each PLL without looking like its algorithm, found by computer search
+const SCRAMBLES = {"Aa":["D2 R2 U' B2 U B2 R2 D' F D' U' L2 D' L2 D U F'","U2 B2 U' R2 F2 D L2 D' F2 U' F U F' R2 F U' F'","R2 U' F2 U B2 U' F2 U B2 L D2 U2 L2 R2 D2 U2 L","L2 D' F2 U R2 B2 D L2 B F D2 B F' L2 B2 U' B2","D L2 D R2 D' L2 D R2 D2 R' F' R B2 R' F R B2","U L2 F2 R2 D2 L2 R2 U L' R2 D' R D2 L' D L2 R","U B2 D L2 D' R2 D L2 D F2 L' R' D2 B2 L' R' U","F2 L2 D R2 D' L2 D R2 D' B L2 R2 B2 F2 L2 R2 B","R2 U' B2 U B2 R2 D B2 L2 F L F' D' L2 B' L' B'","L2 D' B2 D2 R2 D R2 D' B' R2 B F D B2 D2 F' L2","R2 U R2 B2 D F2 D' B2 R2 D' B' F D2 B F D' U'","L2 D' R2 B2 R2 B2 D B2 R F' R B2 R' F L2 R'","D R2 U' F2 U B2 U' F2 L' B L B2 U R B' R D'","R2 D L2 U' R2 D' U2 B2 U R2 B' F' D2 L2 B' F' D2","L2 D' B2 D F2 D' B2 D L' R U2 L' U2 L R' F2 L'","R2 D2 L2 D' B2 U' R2 U B2 D B' F' D2 R2 B' F' U2","F2 L2 D R2 D' L2 D B R B' D' R2 F' R' F'","R2 B2 F2 D' L' F L F2 D B2 R F' R","U' L2 B2 F2 R2 D' R2 F2 L' F' L B2 L' F L'","B2 R2 U' R2 U L2 U' R2 U' B D2 L2 R2 U2 F D2 B2","F2 U R2 D' R2 B2 R2 D R D' R B2 R' D R U' F2","U2 F2 L2 U R2 U' L2 U R2 U B F' L2 F2 L2 B' F","L2 U' R2 D R2 U R2 D' F2 L' D' L F2 L' D L' R2","L2 D' U2 B2 U' R2 D L2 U L2 B' F' D2 R2 B' F' D2"],"Ab":["L2 F2 D' B2 D F2 D' B L2 U' L' U B L2 D L'","F2 D L2 D' L2 B2 U' L2 U F' R2 B2 F2 L2 F R2","B2 U L2 U' R2 U L2 U F2 L' R U2 B2 R2 D2 L R'","D2 B2 U B2 L2 D L2 D L' U2 F2 R2 U' R2 F2 U2 L","F2 D' L2 D' L2 U B2 U' B2 D F' U2 F2 D F2 U2 F'","R2 B2 L2 F2 L2 R2 B' L' F' D2 F2 D2 F L B'","D2 B2 U2 L2 U' R2 U L2 U2 B' D' F D2 B' D F'","F2 D L2 D' R2 F2 D' B2 R2 B' F U2 B' F' R2 D R2","F2 D B2 D B2 U' B2 L2 B D F' D2 B D' F U F2","B2 U' B2 R2 D' L2 D R2 B2 D L' R D2 L' R' D U","L2 F2 D' B2 U L2 D' R2 U L' D' U B2 F2 D' U R'","D' B2 D B2 D' R2 B2 U' L' B' L U B2 R B R D","L2 F2 D2 R2 D R2 D F2 D L' U2 L2 D' L2 U2 L'","D2 B2 U B2 L2 D L2 D L U2 F2 R2 U' R2 F2 U2 L'","F2 D R2 U' F2 U' L2 U2 R2 D' B F L2 U2 B F U2","F2 D R2 U' F2 D B2 U' R2 F D' U L2 R2 D' U B","L2 R2 F2 D L2 D' R2 D L2 D' R F2 L2 R2 B2 R B2","B2 U L2 D' F2 U B2 D' L2 B' D U' L2 R2 D U' F'","U2 R2 B2 D' F2 D B2 D' L' F' L D F2 R F R U2","F2 D' L2 D R2 U' F2 U' R2 D2 L' R' U2 L' R D2 F2","B2 U L2 U' R2 U L2 U' R2 F D2 U2 B2 F2 D2 U2 F","F2 U2 F2 D2 R2 D' R2 D2 L D L' F2 R U' R' U' F2","D2 U' L2 B2 L2 D2 U2 R B' R F2 R' B R' U'","U2 L2 D F2 D2 R2 U' R2 D2 R U R' F2 L D' L U2"],"E":["B2 U' R2 D2 F2 D F2 D R2 F' D2 F2 U F2 D2 B2 F","B2 U' R2 D2 F2 D F2 D R2 F U2 B2 U B2 U2 B2 F'","F2 D' B2 D' F2 U2 B2 U B U F' D2 F U' B' L2 U","U' L2 D R2 D L2 U2 R2 U' R' U' L D2 L' U R F2","B2 D' F2 D' B2 D' F2 D B R2 U F L2 F' U' R2 B'","B2 U B2 D' F2 L2 D B2 U' F2 R F' R B2 R' F R","F2 D B2 D F2 D B2 D' F' R2 U' B' L2 B U R2 F","U L2 D' R2 D' L2 U2 R2 U R U L' D2 L U' R' B2","F2 U R2 D2 B2 D' B2 D' R2 B D2 B2 U' B2 D2 B' F2","B2 U' B2 D F2 R2 D' B2 U F2 L' F L' B2 L F' L'","B2 U' R2 D2 F2 D F2 D R2 F D2 F2 U F2 D2 B2 F'","F2 D B2 D F2 U2 B2 U' B' U' F D2 F' U B R2 U'","B2 U R2 U2 R2 B2 U R2 U R2 F' D2 F2 U' F2 D2 F","U' R2 D L2 D R2 U2 L2 U' L' U' R D2 R' U L B2","B2 D F2 D B2 D F2 D' B' L2 U' F' R2 F U L2 B","B2 U L2 D2 F2 D' F2 D' L2 F U2 B2 U' B2 U2 B2 F'","U R2 D' L2 D' R2 U2 L2 U L U R' D2 R U' L' F2","B2 U L2 D2 F2 D' F2 D' L2 F D2 F2 U' F2 D2 B2 F'","F2 D R2 U2 F2 U' F2 U' R2 F' D2 B2 D' B2 D2 F'","B2 U' R2 D2 F2 D F2 D R2 F' U2 B2 U B2 U2 B2 F","B2 D L2 U2 B2 U' B2 U' L2 B D2 F2 D' F2 D2 B","F2 U' L2 D2 B2 D B2 D L2 B' U2 F2 U F2 U2 B F2","B2 D F2 D B2 U2 F2 U' F' U' B D2 B' U F L2 U'","F2 U' F2 D B2 L2 D' F2 U B2 R' B R' F2 R B' R'"],"F":["D' B2 D' R2 D L2 U L2 D' B L B' R2 B L' B D2","U' B2 R2 D2 F2 L2 F2 D2 R U R' F2 L D' L' F2 R2","U R2 B2 U B2 D' R2 D R2 U2 B' F R2 B F' U' R2","U' R2 F2 U' F2 U F2 D' B2 L R' D2 L' R B2 D R2","U L2 B2 U' B2 D L2 D B F' R2 D2 B' F U L2 U2","R2 D L2 R2 F2 D' L2 U B2 U' L R U2 B2 L' R D","U' B2 F2 D' B2 F2 U' F2 R2 B' F2 R B' L2 B R' B","U' B2 D R2 B2 U' L2 B2 F D B U2 B2 D2 F' D' B'","F2 L2 U' L2 D L2 U B2 L D L' B2 L D' L F2","U' R2 F2 D' L2 U L2 U' F2 U2 L R' F2 L' R D R2","U2 L2 B2 L2 U' L2 R2 D' L2 R' U' R F2 R' U R' U'","U' R2 F2 D' L2 U L2 U' L R' D2 B2 L' R D' R2","U2 B2 R2 U' R2 D B2 D L' R F2 D2 L R' U B2 U","U' L2 F2 U' B2 R2 D R2 B2 U2 F U' F L2 F' U F","F2 L2 U' L2 U L2 D' L2 U2 B F' L2 B' F D F2 U'","U L2 B2 U' B2 U B2 D L' R F2 D2 L R' D L2 U2","R2 D' L2 R2 B2 D L2 U' F2 U L' R' U2 F2 L R' D'","U F2 L2 F2 U' B2 F2 D B' D F' D2 B D' B2 F'","R2 F2 R2 U' L2 R2 U' B2 F' U' F L2 F' U F' D' U2","B2 F2 U L2 F2 L2 D' L2 R2 D B' U F' U2 B U' F","D F2 D R2 D' L2 U' L2 D F' L' F R2 F' L F' D2","D' F2 L2 D' B2 D L2 U' L R' D2 B2 L' R D' R2","D L2 D' L2 U B2 U' B' R2 D L2 F' L2 D' R2 B'","U R2 B2 D L2 U' L2 U B2 U2 L' R B2 L R' D' R2"],"Ga":["U B2 F2 D B2 L2 B2 D' B D' F U2 F' D B F2","U' F2 D2 U' B2 U R2 B' L' B R2 B' L B' D2 F2","U F2 U' R2 F2 D' L2 B2 F2 D B' F' R2 B F' U L2","D L2 D R2 D' B2 D B2 U2 L' D2 R2 D L' R' F2 R","R2 U2 B2 D B2 U' B2 D2 R D R' B2 L U' L' R2 U'","D2 L2 D L2 U' B2 D F2 R2 D' B' F L2 B' F L2 D","R2 D L2 F2 D F2 U' F2 U F2 R' F2 L R' D2 L U'","U' B2 U F2 U' F2 D R2 D L R' B2 U2 L R F2 L2","D2 L2 U L2 D F2 U2 F2 L2 B' R' B L2 B' R B D","R2 D R2 D2 L2 F2 L2 D2 F' U' F R2 B' D B' D2 R2","U2 L2 U F2 D2 U' B2 U B' D' F D2 B' D F","U F2 U R2 D2 U' L2 U L' D' R D2 L' D R U","D F2 R2 U' F2 U R2 U L R' F2 L' R F2 D R2 D2","U2 R2 D R2 U' F2 D B2 L2 D B F' D2 B F' D' U2","D R2 U L2 U' L2 U L2 D L' R' F2 U2 B2 U2 L' R'","F2 D F2 D' L2 U F2 L' U2 R' F2 R2 U2 L' U2 R'","R2 U L2 U' L2 D F2 D' R2 U' B' F R2 B F R2 F2","U' B2 F2 D F2 R2 F2 D B' F2 U' F D2 F' U B'","L2 R2 D L2 F2 L2 D2 U' B' F2 U' F D2 F' U B' D'","L2 U' F2 U' R2 U2 F2 U L2 D' F' D2 B2 D' F2 U2 F'","D2 L2 U L2 D F2 U2 F2 D B L B' R2 B L' B' R2","L2 U F2 U' B2 U R2 D2 F' D2 B2 D B' F' R2 B U","U' B2 D' R2 D R2 D' F2 D' F2 L' R' F2 L R D2 B2","U L2 B2 U' L2 B2 D' B2 D B' F U2 B' F' U L2 U2"],"Gb":["L2 U2 B2 R2 F2 R2 B2 L2 U' R U' L U2 R' U L F2","B2 L2 B2 D2 U' B2 L2 R2 B' F2 D B' L2 F U' F D2","B2 L2 U' R2 U L2 U' F2 L2 D B' F L2 B F R2 U'","U' L2 D R2 U2 R2 F2 D' R' U' R F2 R' U L2 R","D2 U' R2 B2 L2 U' B2 F' U' F R2 B' D B F2 D","R2 B2 D B2 D L2 D' L2 D' B L B' R2 B L' B' U'","D R2 D B2 U' B2 R2 U B' F R2 B F' R2 U R2 D2","U' B2 D L2 D U2 F2 L2 D' B2 L' R B2 L R' D' R2","R2 D L2 F2 U L2 U' R2 U F U2 B2 D2 F2 D2 F' U'","L2 F2 D R2 D R2 D' F D' F L' U2 F U F' L'","D R2 D' L2 U' L2 U L2 R2 D' B' U' B L2 F' D F","U' B2 F2 D' F2 L2 F2 D F' D F' L2 F D' B2 F'","U' B2 D L2 U' L2 B2 D' B U2 B' F R2 F' R2 U R2","U' B2 L2 D L2 D F2 D' F2 D' L F L' B2 L F' L'","U2 R2 D R2 D' F2 R2 U' F2 L' R U2 L R U F2 U","U' B2 F2 D' F2 L2 F2 D B' F2 U' F U2 B' U F' U2","U L2 D F2 D' F2 U F2 U' L B L' F2 L B' L","U2 B2 L2 D2 F2 L2 B2 U2 F2 R U L' U2 R U' L U'","U' B2 U B2 U' B2 R2 U' B F' U2 B' F D B2 D' U","B2 U B2 R2 D U B2 D' L U L' B2 R D' R D","U B2 U R2 U' R2 B2 D' L R F2 L' R D U2 R2 U2","D F2 R2 U R2 D' F2 U2 L2 U2 F R F' L2 F R' F'","D2 L2 D L2 U' L2 F2 U' L2 B' F U2 B F U L2 D","L2 F2 D R2 U F2 D' L D' L B2 R' U R D U"],"Gc":["D' R2 U' L2 U L2 U' L2 D' L R B2 U2 F2 U2 L R","B2 D' B2 D L2 U' B2 L U2 L' B2 L2 U2 R' U2 R","D L2 D' R2 D F2 D' F2 L2 D' L' F2 L' R U2 L2 R","U' B2 F2 D' F2 L2 F2 D F' D B' U2 B D' B2 F'","R2 U' L2 U L2 U' L2 D' L R B2 U2 F2 U2 L R D'","U B2 U' R2 D B2 D' L2 F2 D' L' F2 L2 B2 R2 B2 L","U F2 D' B2 D' R2 B2 D2 B F2 U B' L2 B U' B'","L2 U' B2 U F2 U' R2 D2 B D2 F2 D' B F R2 F' U'","L2 U' L2 D' B2 U2 B2 D' F' L' F R2 F' L F R2 D2","U B2 U' B2 U' B2 U2 B2 L2 F R F' L2 F R' F'","L2 U' L2 D' B2 U2 B2 L2 F R F' L2 F R' F' D","D' L2 D' R2 D F2 D' F2 L2 D' L F2 L' R U2 R D2","U' B2 D L2 D' L2 U L2 U L' R D2 L R F2 D2 R2","B2 D' B2 D L2 U' B2 L U2 R B2 R2 U2 L U2 R","U' B2 U' B2 D2 R2 B2 D' B2 D L R B2 L R D' L2","U' B2 D' F2 D U2 R2 B' D' F D2 B' D F D2","B2 D' B2 D L2 U' B2 L2 R' F2 R' F2 R2 U2 L' B2 L","U B2 U' R2 U R2 D' B2 L2 U' L' F2 L2 B2 R2 B2 L","U L2 F2 D F2 D' B2 D' B F' R2 B' F' D' B2 F2 L2","D U F2 D' B2 D' R2 D' F D B' D2 F D' B'","U2 F2 U' F2 U' F2 R2 B2 L' D' L B2 R' U R' U F2","D L2 D' L2 U F2 D' B2 R2 D' F D2 B' F L2 B' L2","D B2 D' R2 U F2 D B2 D' B' F2 L B' R2 B L' B","B2 D' B2 D L2 U' B' L2 F U2 F2 L2 B L2 F"],"Gd":["R2 F2 D' F2 D' L2 D L2 D F' L' F R2 F' L F U","F2 L2 R2 B2 D' F2 R2 D' B D B' L2 F U' F' U B2","D' B2 R2 U' R2 D B2 U2 L2 U2 B' R' B L2 B' R B","U L2 D' R2 U2 R2 B2 D R U R' B2 R U' L2 R'","U' R2 U' F2 D2 B2 L2 B D F' D2 B D' F' U R2","U F2 D' B2 R2 U' B2 U F2 U' R' D2 R2 D2 L2 U2 R","D2 F2 L2 U B2 R2 D R2 D' L R U2 L R' U' R2 D'","U2 F2 L2 B2 D B F2 U B' R2 F D' B2 F'","D' F2 L2 U B2 R2 D R2 D' L R U2 L R' U' R2 D2","D F2 R2 U R2 F2 U F2 D' B' F' U2 B F' U' L2","D R2 D' R2 B2 D' R2 F2 D' B' F' D2 B' F' R2 U' R2","U F2 L2 D' L2 D' B2 D B2 D L' B' L F2 L' B L","B2 R2 D2 F2 U' R2 D' B2 D' L R B2 L' R' D L2 D'","B2 R2 F2 D B2 F2 D2 U2 B' U B' R2 F D' B2 F' D2","F2 D' B2 D2 F2 R2 D B' D' F D2 B' D F' U'","L2 B2 D' R2 D' R2 D B' D B' L U2 B' U' B L","D' B2 R2 D2 F2 U' R2 D' B2 U' B F L2 B' F' U L2","U B2 F2 D B2 L2 B2 D' B D' B L2 B' D B F2","U' B2 F2 D F2 R2 F2 D' F D' F R2 F' D B2 F U2","U' F2 L2 D' B2 U' L2 D F' D F' R2 B U' B' D'","U' R2 D' F2 R2 U2 R2 U L' U' L F2 R' D R'","U F2 D' L2 D F2 R2 D B2 L' R B2 L R' D' U2 R2","D L2 D' R2 D L2 F2 D L R U2 R2 D2 L' R' U' L2","U' L2 R2 B2 U B2 U' B2 D B' F' D2 B' F D R2"],"H":["D' F2 L2 D2 B2 L2 F2 R2 D2 L F2 L2 F2 L2 F2 L' D'","L2 D' U' F2 R2 B2 R2 U2 B F' L2 B' F' L2 D U L2","L2 F2 U2 F2 D' U' L2 B2 U2 L R' U2 L' R D U","U2 B2 D2 F2 L2 F2 D2 L' R' B2 D2 R2 D2 L R'","R2 B2 U2 F2 L2 B2 D2 F2 L D L2 D2 R2 U2 R2 D L'","L2 F2 U2 F2 R2 B2 D2 B2 L' D2 L2 D2 R2 U2 L'","B2 L2 B2 D R2 B2 R2 D L U R' D2 U2 L U' R'","U R2 D' U L2 U2 R2 U2 L R D2 L R' U2 B2 D' U2","U' B2 F2 D U L2 R2 D' F' L' R' D2 U2 L R B","U' L2 F2 L2 U' L2 F2 L2 B' R2 D' R2 B2 L2 U' L2 B'","U' F2 U2 L2 F2 L2 U2 B2 R2 F' R2 B F' U2 B U","L2 B2 F2 R2 D L2 B2 F' R F' U' R2 B' R' B","B2 R2 U2 B2 U2 R2 F2 D2 L D2 L2 D2 L2 B2 F2 U2 R","R2 U2 F2 D2 B2 L2 B2 U2 B2 D2 R B2 D2 U2 F2 L D2","L2 R2 D U B2 F2 U L' R' D2 U2 L R D' U2","R2 U2 B2 L2 F2 L2 B2 F R2 U2 L' R' U2 L R' F'","L2 B2 U2 F2 L2 F2 U2 B2 R' U2 L2 D2 R2 D2 R'","R2 U2 B2 L2 F2 D2 F2 R2 F2 L B2 L2 F2 L' R' U2 R'","L2 D2 R2 D2 L2 U R2 U F D B2 F' U2 B2 F D' F'","U' F2 L2 R2 B2 D' L' B2 L2 R2 F2 L U2","U2 F2 R2 D2 F2 U2 L2 F2 R D2 B2 F2 L2 U2 L2 U2 L","D U' F2 U2 B2 R2 B2 L2 B2 R2 B' F L2 B' F' D' U","D' F2 U' F2 L2 R2 B2 D B2 L R U2 L R' F2 R2 D","D' U' L2 B2 F2 R2 D R2 B F2 L' B D L2 F L F'"],"Ja":["F2 L2 U L2 U' F2 D F2 D B' D2 B' F L2 F U2 B2","D' U' F2 R2 F2 L2 D' L' D L' F2 R U' R F2 D","F2 L2 U' L2 D2 U' R2 U' B2 U' L R B2 D2 F2 L R","U2 B2 R2 U' R2 D B2 D' B2 L' B L B2 U R B' R'","F2 L2 U' L2 D F2 D U2 B U R B2 D B D' R' D2","U2 R2 U F2 D' F2 D R2 F2 U B' U2 B' F R2 B2 F","F2 L2 U' L2 U' L2 U2 L2 U' B F2 D2 B2 U' B2 D2 B'","U' F2 D F2 D' F2 U L' R' F2 L' R U L2 F2 U'","L2 U2 B2 U R2 D F2 D' R2 F U2 B2 U' B2 U2 B2 F'","R2 D' F2 D F2 U' F2 U F R2 B' F D2 F D2 B F'","R2 U' R2 U' B2 D B2 D' R2 U B F R2 B' F' U R2","L2 U2 B2 D' R2 D' F2 D R' B F R2 B' F' R D B2","F2 L2 U L2 U' F2 D F2 D' F' L2 B' F U2 B F2","F2 L2 U L2 D' L2 D L2 U B F' L2 U2 B F' L2 B2","U L2 B2 U' B2 L2 D' U2 B2 D L' F' L B2 L' F L","R2 D' F2 D F2 U' F2 D' U L' F L F2 D R F' R","B2 L2 D F2 U' F2 U B2 F U2 B F' L2 B L2 D' B2","F2 D L2 D' B2 U B2 U' F U B' U2 F U' B","U' B2 D' R2 U F2 D' L2 D F R' F D R2 B R B'","U2 R2 D' F2 U F2 U' R2 D B2 L' U' L B2 L' U L","U R2 U F2 U L2 B2 D R' F R' B2 R F' L2 R","U L2 D L2 U' L2 D' B2 L U2 L' B2 L2 U2 R' U2 R","R2 D' B2 D B2 L2 U R2 F2 D B' U2 B F' L2 F' L2","L2 D F2 L2 D B2 D' L2 D L' R' U2 F2 U2 L' R' B2"],"Jb":["U L2 D' F2 D R2 U' R2 U' L R' F2 L' R F2 L2 U'","R2 D' U' R2 D B2 D L B' U B U2 L' B D' B","D2 R2 B2 U B2 U' B2 D B2 D L' R F2 R2 F2 L R'","B2 U R2 D U2 B2 L2 D B F' L2 B' F' U L2 D2","U' B2 L2 U' L2 U B2 U' L2 D L' F2 L' R U2 R' D'","U2 L2 D F2 R2 U2 R2 D' R' U' R F2 R' U L2 R","R2 D B2 U' L2 U L2 D' B R' B2 L U' L' B' U R'","F2 U' R2 U2 R2 U' R2 U' R2 U' L' B' L F2 L' B L","F2 D' R2 U R2 U' R2 D R2 F' U2 L2 B F' D2 L2 B'","F2 D R2 D' R2 U R2 U' B F R2 B2 D2 B F D2 U2","F2 D R2 U' B2 D2 U' F2 D' L R D2 F2 U2 L R' F2","R2 B2 U B2 D' R2 D R2 F' U' F2 R' D' F D F2 R'","L2 D2 B2 D B2 U' B2 U B2 L' D2 R2 D R2 D2 L'","L2 F2 D F2 D' B2 D F2 D' R' D R B2 F2 L' U' L'","L2 D' L2 D' L2 F2 U' B L' B R2 B' L B' F2 D","F2 U R2 U F2 D2 B2 L2 D' L F L' B2 L F' L' D'","U' L2 D L2 D' B2 L2 U' L' U2 L' R B2 R' U B2 U'","L2 D2 B2 U R2 U' R2 D B2 L' D2 R2 D R2 D2 L'","R2 B2 D L2 U' L2 U B2 R2 B U R' U' R2 B' D' R'","L2 U2 B2 U' R2 U F2 R2 D B2 L R' F2 L R U' L2","R2 D B2 D2 R2 D' L2 U2 L D R' D2 L D' R U2","U2 F2 U R2 U' B2 R2 D' F2 L' R B2 L R' U' L2","R2 B2 U B2 D' R2 D F D R' D' R2 F' U' R'","D U' R2 D' R' D R' B2 L U' L' B2 D'"],"Na":["L2 D2 B2 D L2 U2 L2 B2 D L R U2 L R' U2 F2 U","U' R2 D2 B2 D' B2 D U B' F' L2 B' F U B2 D2 R2","U' R2 D2 F2 D R2 U2 R2 F2 D L R U2 L' R U2 B2","D F2 R2 D U B2 D' R2 F D2 B2 D' B2 D2 F L2","R2 B2 D B2 U' L2 U L2 R D' F L D L' F2 R F","F2 U' F2 L2 R2 D' B2 D L2 D2 L D' R D2 L' D R","F2 U' F2 L2 R2 D' B2 D L' R2 U L' F2 L U' L'","R2 B2 D U L2 D U2 F2 L' D2 R2 D' R2 D2 L' B2 D'","D B2 L2 D U F2 D' L2 B' D2 F2 D' F2 D2 B' R2","R2 D B2 U B2 D' B2 U2 B' U R' F' U' F R2 B' R","D B2 L2 U2 L2 U B2 D2 R2 D B F' U2 F2 R2 B' F'","R2 U' R2 B2 F2 D' L2 D B2 F' U F' R2 F U' F' U2","B2 L2 D U F2 U' F2 L' D2 R2 D' R2 D2 L' B2 U","D F2 L2 D2 R2 U' B2 D2 L' R U2 L' R' D R2 D2 B2","B2 U' F2 U F2 D' L2 D B2 U F U' B U2 F' U B'","U2 R2 B2 D U L2 D' B2 R U2 R2 D' R2 U2 R F2 D","R2 D' B2 D L2 U' L2 U R2 U' R U' L U2 R' U L'","U2 L2 F2 D U R2 U' R2 F' D2 B2 D' B2 D2 F' L2 U","D' F2 R2 U2 L2 U B2 D2 R2 U L' R U2 B2 U2 L' R'","U L2 F2 D U R2 U' R2 F' U2 F2 D' F2 U2 F' L2","L2 F2 D U R2 U' R2 F U2 F2 D' F2 U2 F L2 U'","D' B2 L2 D2 L2 U B2 U2 L2 U B' F U2 F2 R2 B F","U' F2 R2 D U B2 U' B2 R' U2 R2 D' R2 U2 R' F2","U2 R2 B2 D U L2 U' L2 B' D2 F2 D' F2 D2 B' R2 U"],"Nb":["U F2 L2 D' U' B2 U B2 L D2 R2 D R2 D2 L F2","D F2 L2 D' U' B2 D L2 F U2 F2 D F2 U2 F R2 D2","D B2 R2 U2 L2 U' F2 D2 R2 U' L' R D2 B2 D2 L' R'","D' B2 R2 D' U' F2 D R2 B' D2 F2 D F2 D2 B' L2","L2 D' B2 U' B2 D B2 U2 B U' L F U F' L2 B L'","B2 R2 D2 F2 R2 U R2 D2 F2 D' L R F2 U2 L' R U'","L2 U L2 B2 F2 D R2 D' B2 F U' F L2 F' U F U2","U2 L2 B2 D' U' R2 D B2 L' U2 L2 D L2 U2 L' F2 D'","L2 D2 B2 D L2 U2 R2 F2 U L' R U2 B2 U2 L R U'","B2 R2 D' U' F2 D R2 B' U2 B2 D B2 U2 B' L2 D'","U' F2 U2 R2 D B2 D2 B2 R2 U L' R U2 L2 B2 L' R'","R2 D2 B2 D' R2 U2 R2 B2 D' L' R' U2 L R' U2 F2 U'","L2 B2 D' U' R2 U R2 B' D2 F2 D F2 D2 B' L2 U","B2 D2 F2 R2 D R2 D2 R2 B2 U B' F' R2 U2 B F' U'","D' F2 L2 D' U' B2 D L2 F D2 B2 D B2 D2 F R2","R2 F2 D' F2 U L2 U' L2 R' D B' L' D' L B2 R' B'","F2 U F2 L2 R2 D B2 D' R2 D2 R' D L' D2 R D' L'","D' B2 R2 D' U' F2 D R2 B D2 F2 D F2 D2 B L2","U F2 L2 D U F2 D' F2 R' D2 R2 U' R2 D2 L2 R F2","U' F2 D2 R2 D' F2 U2 F2 R2 D' B' F' U2 B F' U2 L2","F2 D2 L2 D F2 D2 B2 R2 U' L R' U2 L2 B2 L R D'","B2 R2 D' U' F2 U F2 R U2 R2 D R2 U2 R B2 U'","D F2 U2 R2 U F2 U2 F2 R2 D' B' F' U2 B F' U2 L2","U R2 F2 D' U' L2 U L2 F D2 B2 D B2 D2 F R2 U2"],"Ra":["F2 D' B2 R2 U' B2 U F2 U' B F D2 B F' R2 B2 L2","D2 L2 F2 U' L2 D R2 U L' R F2 D2 L R' D' U2 R2","B2 D' R2 B2 L2 F2 L2 D F2 D' B F D2 B' F U' L2","U2 B2 F2 D B2 L2 B2 D' B F2 U F' U2 B U' F","B2 F2 D' U2 B2 L2 B2 D' B F2 U F' U2 B U' F D2","R2 F2 D' F2 D B2 D' L2 F2 D' B F D2 B F R2 U2","U B2 D' F2 D' L2 F2 D B' D B' L2 F U' F' L2 R2","L2 R2 U B2 L2 B2 U L2 R2 U2 B U' F D2 F' U B'","U' L2 R2 D' L2 F2 L2 D' L2 R' U' L D2 L' U R' U'","L2 B2 D F2 D R2 D2 B2 L' B' R F U2 F' R' B L","F2 D' B2 R2 D' R2 D F2 D' B2 L R' F2 L' R D U","F2 D' B2 R2 U' B2 U F2 U' B D2 B F' R2 B2 F L2","R2 F2 D L2 D L2 D2 F2 R' B R2 F' U F R U' B'","L2 D' R2 D2 L2 F2 D R2 U R D' L D2 R' D L' U'","F2 U' L2 R2 B2 U F2 D B F' R2 B F' L2 D R2 F2","F2 D' F2 R2 U' F2 U B2 U' L2 F R2 B F' U2 B F2","F2 D' F2 R2 U' F2 U B2 U' B F D2 B' F L2 B2 R2","B2 F2 D F2 R2 F2 D U2 B F2 U F' U2 B U' F D2","U' R2 D' R2 B2 D' F2 D L2 D B' F L2 B' F R2 D","F2 D' B2 L2 B2 F2 D' R2 D B' F' U2 B F' D L2 F2","F2 D' B2 R2 U' B2 U F2 U' L2 B F R2 B F' U2 B2","U2 B2 F2 D' F2 R2 F2 D' B' F2 U' F D2 F' U B'","D' B2 F2 D F2 R2 F2 D' B D' B L2 B' D B F2 D","U2 B2 D R2 F2 D' F2 R2 B2 L2 F U F' L2 B D' B'"],"Rb":["R2 B2 U' L2 U L2 D' F2 U L' U' L B2 F2 R' D R'","L2 B2 R2 D' B2 L2 R2 D' F' D F' R2 B U' B' F2 R2","D' B2 D B2 R2 D L2 D' F2 D' L' R F2 L' R B2 U","U2 R2 B2 U' R2 U' R2 U2 B2 F' L' F R2 F' L F U2","F2 U' L2 B2 D R2 D2 B' D B' L U2 B' U' B L","D L2 F2 D' B2 D' R2 D2 F2 D' R U R' B2 R U' R'","F2 U2 F2 R2 F2 U R2 U' R2 B F2 D B' R2 B D' B'","L2 F2 D' B2 D' R2 D2 F2 R U R' D' B2 D R U' R'","R2 B2 U' L2 U L2 D' F2 U L U' L' B2 F2 R D R","R2 B2 D' L2 D' L2 D2 B2 R F' R2 B U' B' R' U F","B2 D B2 R2 U B2 U' F2 U B' F D2 B' F L2 R2","B2 D' B2 F2 U B2 U F2 R2 B' U' F D2 F' U B' D'","U2 B2 U' B2 U L2 R2 D' F R F R2 D L2 B R' B","R2 D B2 D' R2 F2 L2 U' L2 U F' R' F L2 F' R F'","B2 D F2 R2 D R2 D' B2 D' L R' B2 L' R F2 D' U","U L2 F2 R2 F2 U F U' F R2 B' D B F2 L2","B2 D L2 D F2 R2 D2 B2 D L B2 D2 U2 F2 R D L2","L2 F2 U' B2 R2 F2 D' R2 B F2 D' F U2 F' D B F2","L2 F2 D' L2 D R2 D' L2 B2 D' L' R D2 L R F2 L2","L2 F2 U' L2 U' L2 U2 B' F2 R' B L2 B' R B","U2 R2 F2 D B2 D' F2 D L' B2 L R' U2 R B2 D' R2","R2 U R2 U' R2 F2 L2 D' B2 D F' R' F L2 F' R F'","B2 D' L2 F2 D F2 L2 B2 R2 F' U' F R2 B' D B U2","B2 D B2 R2 U B2 U' F2 U' R2 B F' U2 B F' D2 R2"],"T":["R2 D B2 U' B2 D' R2 F2 D2 B' D F' D2 B D' F' R2","R2 D' F2 D R2 B2 L2 D L F L2 F' D' B' L U B'","L2 U2 R2 U F2 D' F2 D B2 D' B F D2 B F' U L2","R2 D B2 D' R2 F2 D' L2 D L F L' U' F2 R' F' R","L2 D' R2 F2 L2 D U' F' D F' R2 B U' B U2 L2","U F2 U F2 U' F2 L2 D' B2 D' B F L2 U2 R2 B F","L2 U' B2 D B2 U R2 B D B' R2 B D' B' L2","R2 U F2 L2 D L2 U' F2 D L2 B F' D2 B' F R2 D'","R2 D2 F2 L2 F2 D R2 F2 L' U' L F2 R' D R B2","L2 U' F2 D' F2 D B2 D' B F D2 B F' U' R2 U2 L2","R2 D R2 F2 D F2 D' F2 U L R' D2 F2 L' R U","F2 D2 R2 U R2 D' F2 U' F2 L R F2 L' R' D' F2 U'","U' B2 U B2 D' R2 F2 U' L' U' F U F2 L D F' R2","D R2 U F2 L2 D L2 U' F2 D' B F' R2 U2 B' F D2","U B2 F2 D' F2 R2 F2 D B D' B L2 B' D B F2","U' B2 D L2 D' B2 R2 D' L' F' L D F2 R F R","D2 R2 D B2 U' B2 R2 U L' D2 L2 U L2 D2 L D U2","D' R2 U' R2 D B2 L2 U L2 U B D' U' B2 D U B","R2 U' R2 U R2 U R2 B2 D2 F D' B D2 F' D B R2","U' B2 D' R2 U R2 B2 D B D L' D' L2 B' U' L' U2","R2 U F2 L2 U B2 U' L2 D F2 R' U2 L' R B2 L U'","D' L2 R2 D R2 F2 R2 U' F' D F' L2 F D' B2 F'","R2 D B2 U' B2 D' F2 D F L' F R2 F' L F' D' F2","D2 B2 D F2 U2 L2 D F2 R2 U B' L B' R2 B L' B"],"Ua":["F2 D2 F2 D R2 F2 D2 F2 R2 B' D2 F2 D' B2 U2 B' F2","D' F2 U' L2 B2 R2 D2 R2 B' L B' U' L2 F' L' F' D","D' B2 U' B2 L2 B2 U' B2 L2 D B' L2 B2 R2 F2 R2 B'","L2 R2 D' L2 R2 U L2 U L2 R' U2 L R' F2 L' D' R2","D' B2 R2 B2 D' R2 F' D B D2 U2 F' D' B' L2","U2 R2 F2 L2 D' R2 B2 R2 D L2 R' F2 L' R U2 L R2","F2 D B2 F2 U' R2 U' F2 D2 B' F L2 B' F' D L2 F2","F2 D2 B2 R2 U' B2 D2 B2 F L2 B' F' U F2 U2 B' L2","R2 B2 U B2 F2 D' B2 L2 R U' R B2 F2 L' D L'","R2 D' R2 B2 L2 U B2 R2 F' D F' R' D2 B' D' B R'","U2 B2 F2 D F2 R2 B2 U' B2 U2 B' F R2 B' F L2 F2","D R2 U' B2 L2 F2 D' L2 F U2 B2 D2 F2 D2 F' D'","L2 F2 D F2 L2 B2 U L2 F' L2 B2 F2 R2 B U2 B' F'","U L2 U F2 R2 B2 D' L2 B2 F2 L' R' B2 L' R' B2 U'","L2 B2 U L2 U' B2 F2 D R' F' R' F2 D' L' F L'","F2 D' F2 D2 B2 F R2 B' F' D B2 U2 B D2","R2 D' L2 B2 R2 U' L2 B D2 B2 D2 F2 U2 B'","R2 F2 L2 F2 D' L2 F2 L2 D' L U2 R2 D2 R2 U2 L R2","D2 R2 D' R2 B2 L2 U' L2 F U2 B' F' R2 F2 R2 B' D2","B2 F2 U R2 F2 R2 U F2 R2 B2 R' D2 R2 D2 R2 D2 R'","R2 D' B2 L2 U B2 R2 F2 D R D B R2 U R U' B'","U B2 L2 B2 U B2 L2 B2 R U' B F' L2 B' F U' R'","U2 B2 U' L2 R2 D F2 D R' F2 L R' D2 L U","F2 D' F2 L2 F2 D2 B2 R2 B2 F D' L' F2 U' F' U L"],"Ub":["B2 U' B2 R2 B2 U' B2 L2 B' U B L2 R2 F' D' F","R2 D2 F2 R2 B2 U' L2 B2 R D2 B' L' D L D2 B R'","B2 R2 B2 D2 F2 U' L2 F2 L2 U' L R U2 L R' F2 D2","L2 D R2 B2 L2 U B2 F2 L2 F R2 F2 L2 B F U2 B'","U2 B2 D B2 F2 U' B2 U' B' F' L2 B F' D2 B2 D U2","U2 L2 R2 D R2 B2 R2 D' L2 F2 L' R F2 L' R U2 L2","B2 U' B2 L2 F2 D' F2 D' L R' D2 L' R F2 D L2","F2 D' B2 R2 F2 U F2 L2 R' B F' D2 B' F' U2 B2 L","U' R2 U B2 F2 D' L2 D F L2 D2 B' F L2 U2 B'","B2 U F2 L2 R2 B2 D' B' D' B' L2 R2 F U B2 F","B2 D2 B2 R2 F2 U' R2 B2 L2 D B' F2 U2 B' F R2 F","B2 L2 F2 L2 U' R2 F2 R2 U' L' R U2 L R B2 F2 R2","L2 U' B2 F2 D R2 U F' L2 F2 R2 B F D2 B' D'","L2 R2 D L2 F2 L2 D R2 B2 L' R2 B2 L' R D2 R","D L2 B2 R2 D L2 F2 L2 D L R2 D2 L R' B2 R D'","F2 U' L2 F2 L2 U' B2 F2 L D2 L2 D2 L2 D2 L B2 L2","U' R2 D L2 R2 U' R2 U' R2 B2 L' R D2 L' R' D U","B2 L2 U2 R2 U' F2 R2 B2 D' L' R D2 L2 R2 F2 L R","U2 L2 B2 U' R2 B2 R2 U B' F' R2 B' U2 L2 R2 D2 B'","D2 F2 D B2 F2 U' F2 U' R2 D2 B' F L2 B' F L2 D'","R2 F2 R2 B2 U' R2 F2 R2 U' R' B2 R2 F2 L' R' D2 L","U2 L2 B2 D B2 F2 U' B2 R U R' B2 F2 L D' L U2","L2 B2 U' B2 F2 D2 B2 R2 F2 U B R2 B' F D2 B2 F'","B2 L2 U F2 R2 B2 D R2 F L2 B2 L2 B F U2 B"],"V":["B2 D L2 U2 F2 D' B2 D' R2 B' D2 F2 D' B2 U2 B' U'","U F2 D' L2 U2 B2 D F2 D R2 F' U2 F2 D B2 D2 F'","D' R2 F2 U B2 D' L2 D2 L2 B D F' D2 B D' F' D2","L2 U B2 F2 R2 D R2 D2 B' F2 U F' D2 F U' B' U'","R2 F2 U B2 D' L2 D2 L2 B D F' D2 B D' F' D","U F2 R2 D' L2 U B2 U' B L B L2 D R2 F L' F","R2 F2 U B2 D' L2 D2 L2 D F' D' B D2 F' D B","B2 D L2 U2 F2 D' B2 D' R2 B' U2 B2 D' F2 D2 B' U'","R2 D' F2 U2 L2 D R2 D B2 R' D2 L2 D R2 U2 R' U","U B2 L2 D2 F2 L2 D L2 B' F L2 B F D' L2 D2 B2","U' F2 U L2 R2 B2 D B2 D2 L' R2 U R' D2 R U' L'","U' L2 B2 D F2 U' R2 U R' F' R' F2 D' B2 L' F L'","D R2 D R2 U2 B2 D' R2 U R2 F' D2 B2 D F2 U2 F'","B2 D L2 U2 F2 D' B2 D' R2 B D2 F2 D' B2 U2 B U'","D' F2 U2 F2 R2 D2 U' B2 L R B2 L' R' D' B2 U2 R2","D R2 F2 U B2 D' L2 D2 L2 B D F' D2 B D' F'","D' R2 F2 U B2 D' L2 U2 R2 F D B' D2 F D' B' U2","D' B2 L2 U' R2 D F2 D2 F2 R' D' L D2 R' D L","D2 R2 F2 U B2 D' L2 D2 L2 B D F' D2 B D' F' D'","R2 U' F2 R2 U R2 F2 U R' B' L' F' R2 F L B R","D R2 D R2 U2 B2 D' R2 U R2 F U2 F2 D B2 D2 F","B2 U R2 U' R2 B2 D' R2 D2 R D' R F2 L' U L F2","U' F2 U2 F2 L2 D2 U B2 L' R' B2 L R U' B2 D2 L2","R2 U' B2 U B2 R2 D B2 D2 B' D B' L2 F U' F' L2"],"Y":["D B2 U L2 D L2 U' L' D' L B2 R' U R D'","D R2 U' B2 U B2 R2 D B' D' B R2 F' U F R2 D'","U R2 B2 F2 D' L2 D' L2 D2 B2 F L' F R2 F' L F","F2 D' B2 D F2 U L2 B2 U2 L U R' U2 L U' R B2","D' R2 D' F2 U' F2 D2 B L F' R' U2 R F L' B'","U' B2 D L2 B2 U' B2 L2 D2 R D R' B2 L U' L'","R2 U' B2 U B2 R2 D B' D' B R2 F' U F R2","U R2 D' F2 U2 R2 U R2 U F2 L R F2 L' R' D R2","F2 D R2 U' B2 U2 R2 D2 F' R F' L2 F R' F' D","F2 D F2 D' L2 U L2 U2 F' U F2 D R2 U' R2 D' F","D' R2 D R2 U2 B2 D' R2 U R2 B' F' R2 B F D B2","U' F2 D' B2 D' B2 D2 F L' F2 R U' R' F' U L","U' R2 U' R2 B2 U B2 D B2 D' L' U' L B2 L' U L","U2 L2 U' L2 U' L2 U2 L2 U R B R' F2 R B' R' F2","U L2 D' L2 D2 F2 U F2 D' L2 B F L2 B' F' U' L2","D' R2 D R2 U2 B2 D' R2 U B' F' R2 B F R2 D B2","D F2 U F2 R2 D R2 D2 L' B L' D' L2 D L B' L'","U L2 U L2 U B2 F2 R2 D2 F L F' R2 F L' B2 F","R2 U R2 F2 U B2 D2 U B U F' U2 B U' F' L2 D2","D F2 D' F2 U2 L2 U L2 U' L2 B F L2 B' F' U' L2","F2 U L2 U' L2 F2 D' L D L' F2 R U' R' F2","U' F2 L2 R2 D B2 D B2 D2 L2 R' B R' F2 R B' R'","F2 U' F2 R2 U R2 D R2 D' B' U' B R2 B' U B U'","F2 U' F2 D R2 D B2 U2 L U L' D' B2 U R D' R"],"Z":["L2 D2 R2 D2 R2 D' L2 R2 U R' F2 L2 B2 L' R' D2 L'","L2 R2 D L2 R2 U R2 B2 L R' U2 L' U2 L R' F2 L'","R2 D' L2 D' L2 D' L2 D' L2 D B' F L2 B F' R2 U","U2 B2 F2 U' L2 R2 D F' L' R D2 U2 L' R B","F2 U' L2 R2 U' B2 D' U L F2 D' F2 R2 F2 D F2 L","B2 R2 D F2 D2 R2 B2 D2 R2 U' L' R B2 L R D2 L2","L2 R2 D L2 R2 U B2 R F2 L2 R2 B2 L2 R B2","B2 D U' R2 D' L2 R2 U' R B2 L2 R2 F2 R D' U B2","U F2 L2 F2 R2 U' B2 F2 D B F' D2 F2 U2 B F U","U' L2 R2 U' B2 F2 D2 U' F' L R' D2 U2 L R' B D'","U2 B2 F2 U' L2 R2 D B L' R D2 U2 L' R F'","U2 R2 U B2 F2 D L2 D' B F' R2 B F' U' R2 U2 R2","B2 F2 U' L2 D' U F2 U B2 U2 R B' F' L2 B F R","L2 U2 L2 U2 R2 D' L2 R2 U L F2 R2 B2 L R D2 R","U2 L2 R2 D L2 R2 U L2 R U2 B2 L2 R2 F2 D2 R U2","F2 L2 D B2 D2 L2 F2 U2 R2 U' L' R B2 L R U2 R2","U L2 R2 D' L2 R2 D F2 L2 B' F' R2 B2 D2 B' F' D'","B2 F2 D' B2 F2 U R2 F2 L' R' B2 R2 D2 L' R' B2 F2","L2 R2 D L2 R2 U R' B2 L2 R2 F2 L2 R'","U2 L2 R2 U B2 F2 D' R B' F D2 U2 B' F L'","L2 D R2 D' R2 B2 L2 U R2 F2 L U2 L2 D' R2 D2 L","U2 B2 F2 U' L2 R2 D B' L' R D2 U2 L' R F","U2 R2 D' L2 B2 R2 U' L2 F' R2 U R2 F2 L2 D L2 F","B2 F2 D' B2 F2 U' R2 F2 U2 B F U2 F2 L2 B' F'"]};
+// One of them, relabeled for a random side of the cube, then turned so the case shows from the side you asked for
+function scrambleFor(c, random = Math.random) {
+  const list = SCRAMBLES[c.name], ring = "FRBL", k = Math.floor(random() * 4);
+  const s = list[Math.floor(random() * list.length)].split(" ").map(m => ring.includes(m[0]) ? ring[(ring.indexOf(m[0]) + k) % 4] + m.slice(1) : m);
+  const last = TURNS.find(u => shape(six(run(solvedCube(), u ? [...s, u] : s))) === shape(c.s));
+  return last ? [...s, last] : s;
+}
+// Shorter scrambles that set up only the top layer and leave the rest anyhow. They work from any cube whose top layer is solved,
+// and a PLL doesn't touch the rest, so one follows straight on from another. Found fresh each time: five moves on from
+// a solved top layer, met by six moves back from the case (five would leave only a handful per case)
+const RELAY = {};
+function relay(c, random = Math.random) {
+  const R = RELAY, start = solvedCube(), spot = s => s[0].join() + "|" + s[1].join(), index = {}; start.forEach((s, i) => index[spot(s)] = i);
+  const top = start.flatMap((s, i) => s[2] === "U" && Math.abs(s[0][0]) + Math.abs(s[0][2]) ? [i] : []); // the top stickers of its eight pieces place and orient them
+  const names = [..."URFDLB"].flatMap(f => [f, f + "2", f + "'"]);
+  const clash = (a, b) => (a / 3 | 0) === (b / 3 | 0) || ((a / 3 | 0) % 3 === (b / 3 | 0) % 3 && a < b); // same face twice, or opposite faces out of order
+  R.map ??= names.map(m => Uint8Array.from(run(start, [m]), s => index[spot(s)]));
+  const level = Array.from({ length: 7 }, () => new Uint8Array(8)), path = [0, 0, 0, 0, 0];
+  const go = (d, m) => { const from = level[d], to = level[d + 1], map = R.map[m]; for (let i = 0; i < 8; i++) to[i] = map[from[i]]; path[d] = m; };
+  const hash = s => { let h = 0; for (let i = 0; i < 8; i++) h = Math.imul(h ^ s[i], 0x9E3779B1) ^ h >>> 15; return h >>> 9; };
+  const code = s => s.reduce((a, x) => a * 54 + x, 0);
+  const mix = Array.from({ length: 18 }, (_, i) => i); for (let i = 18; i > 1;) { const j = Math.floor(random() * i--); [mix[i], mix[j]] = [mix[j], mix[i]]; }
+  if (!R.starts) { // filled once; a bit table in front of it turns nearly every miss away cheaply
+    R.starts = new Map(); R.seen = new Uint8Array(1 << 20); level[0].set(top);
+    while (R.starts.size < 2e5) { for (let d = 0; d < 5;) { const m = Math.floor(random() * 18); if (!d || !clash(m, path[d - 1])) go(d++, m); } const h = hash(level[5]); R.seen[h >> 3] |= 1 << (h & 7); R.starts.set(code(level[5]), path.reduce((a, m) => a * 18 + m, 0)); }
+  }
+  const far = run(start, scrambleFor(c, random)); level[0].set(top.map(i => index[spot(far[i])]));
+  const search = d => {
+    if (d < 6) { for (const m of mix) if (!d || !clash(m, path[d - 1])) { go(d, m); const r = search(d + 1); if (r) return r; } return null; }
+    const h = hash(level[6]); if (!(R.seen[h >> 3] & 1 << (h & 7))) return null;
+    let hit = R.starts.get(code(level[6])); if (hit === undefined) return null;
+    const all = path.map(m => m - m % 3 + 2 - m % 3).reverse(); for (let i = 0; i < 5; i++) { all.unshift(hit % 18); hit = Math.floor(hit / 18); }
+    return clash(all[4], all[5]) || clash(all[5], all[4]) ? null : all.map(m => names[m]);
+  };
+  return search(0) || scrambleFor(c, random);
+}
 
 {
 const $ = id => document.getElementById(id), CASES = buildCases();
@@ -294,11 +382,14 @@ function cube(s, { full, marks, k = 0, blank, gray } = {}) {
 }
 
 // ---------- Saved times (this browser only) ----------
-const KEY = "two-sided-pll-v1"; let saved = { cases: {}, recent: [], set: "all", look: "0" };
+const KEY = "two-sided-pll-v1"; let saved = { cases: {}, recent: [], set: "step", look: "0" };
 try { saved = { ...saved, ...JSON.parse(localStorage.getItem(KEY)) }; } catch {}
+if (!saved.step) Object.assign(saved, { step: "first", set: "step" }); // the first visit since the steps were added
+for (const k of ["by", "lately", "open", "done", "mix", "algs"]) saved[k] ??= {};
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch {} };
 const median = a => { const b = a.slice().sort((x, y) => x - y), m = b.length >> 1; return b.length % 2 ? b[m] : (b[m-1] + b[m]) / 2; };
 const sec = ms => (ms / 1000).toFixed(1) + " s";
+const algOf = name => saved.algs[name] || ALGS[name];
 const best = c => { const r = saved.cases[c.id]; return r && r.t.length ? median(r.t) : null; };
 
 // ---------- Chart ----------
@@ -309,7 +400,7 @@ const legend = (name, list) => `<h2>${name}</h2>${list.map(p => `<button data-pa
 $("legend").innerHTML = legend("Look for these first:", MAIN) + legend("Then these:", ORDER.slice(5));
 // Where each tab touches its region: [pattern, edge, from, to], with the ends as [grid line, nudge]
 const TABS = [["near-bookends","top",[1,2],[3,-1]],["bent headlights","top",[3,1],[5,.6]],["3-bar","top",[0,-1.5],[1,-2]],["2-bar","bottom",[0,.5],[1,-4]],
-  ["alternating 3","right",[1,2.5],[3,-.7]],["headlights","right",[3,.7],[6,-1]],["bent headlights","right",[6,1.5],[7,-2.5]],["bookends","right",[7,0],[9,-.7]],["thick bookend","right",[9,.7],[11,0]]];
+  ["alternating 3","right",[1,2.5],[3,-1.5]],["headlights","right",[3,1.5],[6,-1]],["bent headlights","right",[6,1.5],[7,-2.5]],["bookends","right",[7,0],[9,-.7]],["thick bookend","right",[9,.7],[11,0]]];
 // Texture tells the three colored regions apart without leaning on color: dots, and hatching that leans each way.
 // All three share one 10px tile, with the lines passing midway between the dots, so overlaps stay even (no moiré).
 const TEXTURE = "<defs>" + [["dots", '<circle cx="2.5" cy="2.5" r="1.2"/><circle cx="7.5" cy="7.5" r="1.2"/>'], ["hatch", '<path d="M-1 11L11-1M-1 1L1-1M9 11L11 9"/>'], ["counter", '<path d="M-1 4L6 11M4-1L11 6"/>']]
@@ -359,14 +450,19 @@ function outline() {
     return `<path class="solid ${REGIONS[p][0]}" d="M${at(from, base)}L${at(from, out - k)}Q${at(from, out)} ${at(from + r, out)}L${at(to - r, out)}Q${at(to, out)} ${at(to, out - k)}L${at(to, base)}Z"/>`;
   }).join("");
 }
+// One line per answer: its views and how to tell it from the rest
+function ties(cs) {
+  const solo = cs.every(c => c.name === cs[0].name), rows = {};
+  cs.forEach(c => (rows[c.name + "|" + (solo ? "" : tell(c))] ??= []).push(c)); // views that share a rule share a line
+  return Object.entries(rows).map(([row, list]) => { const [name, rule] = row.split("|"); return `<div class="tie${rule ? "" : " sure"}"><span>${list.map(c => cube(c.s)).join("")}</span><b>${rule ? name : "Always " + name}</b>${rule ? `<p>${tied(rule)}</p>` : ""}</div>`; }).join("");
+}
 // The second printed page: every tie-breaker, under the first pattern to look for and then what else is there
 function drawSheet() {
   const parts = ORDER.map(p => [p, KEYS.filter(k => k !== "3-bar + 3-bar" && inOrder(k)[0] === p).sort((a, b) => a.split(" + ").length - b.split(" + ").length)]);
   $("sheet").innerHTML = `<h2>Telling them apart</h2><div>${parts.map(([p, keys]) => `<section><h3 class="${REGIONS[p][0]}">${tied(cap(p))}</h3>${keys.map(key => {
-    const cs = groupOf(key), rest = inOrder(key).slice(1), solo = cs.every(c => c.name === cs[0].name), rows = {};
-    cs.forEach(c => (rows[c.name + "|" + (solo ? "" : tell(c))] ??= []).push(c)); // views that share a rule share a line
+    const cs = groupOf(key), rest = inOrder(key).slice(1);
     const also = !rest.length ? "Nothing else" : rest[0] === p ? "Two sets" : "+ " + words(rest);
-    return `<article><h4>${tied(also)}</h4>${Object.entries(rows).map(([row, list]) => { const [name, rule] = row.split("|"); return `<div class="tie${rule ? "" : " sure"}"><span>${list.map(c => cube(c.s)).join("")}</span><b>${rule ? name : "Always " + name}</b>${rule ? `<p>${tied(rule)}</p>` : ""}</div>`; }).join("")}</article>`;
+    return `<article><h4>${tied(also)}</h4>${ties(cs)}</article>`;
   }).join("")}</section>`).join("")}</div>`;
   $("sheet").querySelectorAll("section").forEach(s => { // a section that runs into the next column gets its heading again there
     const cut = [...s.querySelectorAll("article")].find(a => a.offsetLeft > s.firstChild.offsetLeft); if (!cut) return;
@@ -383,7 +479,8 @@ function explain(p) {
   $("group").innerHTML = `<div class="bar"><h2>${cap(p)}</h2><button data-x>Close</button></div><p>${tied(what)}</p><div id="shapes">${spots(p).map(at => `<figure>${outlineOf(at)}${place(at)}</figure>`).join("")}</div>${also ? `<p class="key">${also.includes("usual") ? "The usual name among cubers" : "Also called: " + also}</p>` : ""}<p>Seen in ${names.join(", ")}</p><button class="main" data-go="f:${p}">Practice this pattern</button>`;
   $("group").showModal(); $("group").scrollTop = 0;
 }
-const algText = c => c.name === "Solved" ? "Nothing to do" : (c.auf ? c.auf + " then " : "") + ALGS[c.name];
+const spoken = t => t || "No turn", turnsNow = c => turnsFor(c, algOf(c.name));
+const algText = c => { if (c.name === "Solved") return "Nothing to do"; const t = turnsNow(c)[0]; return (t ? t + " then " : "") + algOf(c.name); };
 $("chart").onclick = e => {
   const p = e.target.closest("[data-pat]"); if (p) return explain(p.dataset.pat);
   const key = e.target.closest(".cell")?.dataset.key; if (!key) return;
@@ -396,74 +493,214 @@ $("chart").onclick = e => {
 const tellSame = cs => cs[0].name === "Solved" ? "Both sides solid" : `Always ${cs[0].name}`;
 $("group").onclick = e => {
   if (e.target === $("group") || e.target.closest("[data-x]")) $("group").close();
-  const go = e.target.closest("[data-go]"); if (go) { $("group").close(); $("set").value = saved.set = go.dataset.go; save(); reset(); location.hash = "train"; }
+  const go = e.target.closest("[data-go]"); if (go) { $("group").close(); if (go.dataset.go[0] === "g" && byPattern(saved.step)) saved.step = "name"; saved.set = go.dataset.go; save(); setUp(); location.hash = "train"; }
 };
 
 // ---------- Trainer ----------
-const DRILL = CASES.filter(c => c.name !== "Solved");
-const NAMES = "Aa Ab Ja Jb E F H Na Nb Ra Rb T V Y Ga Gb Gc Gd Ua Ub Z".split(" ");
-let phase = "idle", now = null, turnK = 0, t0 = 0, took = 0, typed = "", timer = 0, last = [];
-$("keys").innerHTML = NAMES.map(n => `<button data-n="${n}">${n}</button>`).join("");
-$("set").innerHTML = `<option value="all">All cases</option><option value="slow">My 12 slowest</option><optgroup label="One pattern">${Object.keys(PATTERNS).map(p => `<option value="f:${p}">${cap(p)}</option>`).join("")}</optgroup><optgroup label="One group">${KEYS.filter(k => k !== "3-bar + 3-bar").map(k => `<option value="g:${k}">${title(k)}</option>`).join("")}</optgroup>`;
-$("set").value = saved.set; if (!$("set").value) $("set").value = saved.set = "all"; $("look").value = saved.look;
-// Slow or missed cases score higher and come up more often. A new case counts as 3 seconds.
-const score = c => { const r = saved.cases[c.id]; return r ? ((best(c) ?? 5000) / 1000) * (1 + 3 * r.miss) : 3; };
-function pool() {
-  const s = $("set").value;
-  if (s === "slow") return DRILL.slice().sort((a, b) => score(b) - score(a)).slice(0, 12);
-  return s === "all" ? DRILL : DRILL.filter(c => s[0] === "g" ? c.key === s.slice(2) : c.pats.some(p => p.name === s.slice(2)));
+const FAMILIES = [..."AEFGHJNRTUVYZ"], NAMES = Object.keys(ALGS).sort((a, b) => FAMILIES.indexOf(a[0]) - FAMILIES.indexOf(b[0]) || (a < b ? -1 : 1));
+const doubles = new Set(CASES.filter(c => c.name !== "Solved").flatMap(c => inOrder(c.key).filter((p, i, a) => a.indexOf(p) !== i))); // patterns that can show up twice
+let phase = "idle", now = null, turnK = 0, t0 = 0, took = 0, typed = "", timer = 0, last = [], again = [], chosen = [], tick = 0;
+const step = () => saved.step, book = () => step() === "name" ? saved.cases : saved.by[step()] ??= {}, lately = () => step() === "name" ? saved.recent : saved.lately[step()] ??= [], mixups = () => saved.mix[step()] ??= {};
+const goal = () => STEPS[step()][1], drill = () => drillFor(step(), CASES), rights = c => rightFor(step(), c, algOf(c.name)), byId = id => CASES.find(c => c.id === id);
+const known = c => { const r = book()[c.id]; return !!r && r.t.length > 1 && r.miss < .2 && median(r.t) <= goal(); };
+// Slow or missed cases score higher and come up more often. A new case counts as twice the goal
+const score = c => { const r = book()[c.id]; return r ? (r.t.length ? median(r.t) / goal() : 2) * (1 + 3 * r.miss) + .3 : 2; };
+const plan = () => batches(step(), CASES), opened = () => Math.min(saved.open[step()] || 1, plan().length);
+const inPlay = () => { const keys = plan().slice(0, opened()).flat(); return drill().filter(c => keys.includes(c.key)); };
+const ready = () => { const p = inPlay(); return p.filter(known).length >= p.length * (opened() < plan().length ? .8 : .95); }; // a few stubborn cases don't hold up the rest
+const pairs = () => Object.entries(mixups()).map(([k, w]) => [...k.split("~").map(byId), w]).filter(([a, b]) => a && b);
+function focus() {
+  const s = saved.set, d = drill();
+  if (s === "step") return inPlay();
+  if (s === "mix") return d.filter(c => pairs().some(p => p.includes(c)));
+  if (s === "slow") return d.slice().sort((a, b) => score(b) - score(a)).slice(0, 12);
+  return s === "all" ? d : d.filter(c => s[0] === "g" ? c.key === s.slice(2) : c.pats.some(p => p.name === s.slice(2)));
 }
+function draw(list) { let r = Math.random() * list.reduce((a, c) => a + score(c) ** 1.5, 0); return list.find(c => (r -= score(c) ** 1.5) <= 0) || list[0]; }
+const without = (list, ids) => { const f = list.filter(c => !ids.includes(c.id)); return f.length ? f : list; };
 function pick() {
-  let p = pool(); const fresh = p.filter(c => !last.includes(c.id)); if (fresh.length) p = fresh;
-  let r = Math.random() * p.reduce((a, c) => a + score(c) ** 1.5, 0);
-  const c = p.find(c => (r -= score(c) ** 1.5) <= 0) || p[0];
-  last = [...last, c.id].slice(-Math.min(4, Math.max(0, pool().length - 2))); if (pool().length <= 2) last = []; return c;
+  const mine = focus(), others = saved.set === "mix" || saved.set === "step" ? [] : company(step(), mine, CASES, c => rights(c).join()), prev = now;
+  let c;
+  if (again.length && again[0].id !== prev?.id && Math.random() < .75) c = again.shift(); // a mix-up comes back soon, next to what it was mixed up with
+  else {
+    const list = others.length && (Math.random() < .5 || (mine.length === 1 && prev === mine[0])) ? others : mine;
+    const twins = prev && list.filter(d => d.key === prev.key && d !== prev && rights(d).join() !== rights(prev).join());
+    c = twins?.length && Math.random() < .35 ? draw(twins) : draw(without(list, last.slice(-Math.min(4, Math.max(1, (list.length >> 1) - 1))))); // often the next one is a look-alike
+  }
+  last = [...last, c.id].slice(-4); return c;
 }
-const stage = h => $("stage").innerHTML = h;
-const mark = () => $("keys").querySelectorAll("button").forEach(b => b.className = "");
-function reset() { clearTimeout(timer); phase = "idle"; now = null; typed = ""; last = []; mark(); $("told").innerHTML = ""; stage(`<span><strong>Start</strong><br><span class="kb">Space</span></span>`); }
+const stage = h => $("stage").innerHTML = h, told = h => $("told").innerHTML = h, keyOf = v => [...$("keys").querySelectorAll("[data-v]")].find(b => b.dataset.v === v);
+const mark = () => $("keys").querySelectorAll("button").forEach(b => { b.className = b.className.replace(/\b(on|right|wrong)\b/g, "").trim(); b.querySelector("em")?.remove(); });
+
+function setUp() { // everything that depends on the step
+  const m = step(), names = Object.entries(STEPS);
+  $("steps").innerHTML = names.map(([k, [label]], i) => `<button data-step="${k}" aria-pressed="${k === m}"><b>${saved.done[k] ? "✓" : i + 1}</b>${label}</button>`).join("");
+  const keys = [...new Set(drill().map(c => c.key))], ordered = KEYS.filter(k => keys.includes(k));
+  $("set").innerHTML = `<option value="step">A few at a time</option><option value="all">All cases</option><option value="mix">My mix-ups</option><option value="slow">My 12 slowest</option><optgroup label="One pattern">${ORDER.map(p => `<option value="f:${p}">${cap(p)}</option>`).join("")}</optgroup><optgroup label="One group">${ordered.map(k => `<option value="g:${k}">${title(k)}</option>`).join("")}</optgroup>`;
+  if (![...$("set").options].some(o => o.value === saved.set)) saved.set = "step";
+  $("set").value = saved.set; $("look").value = saved.look; $("look").hidden = m === "solve"; $("mess").hidden = m !== "solve"; $("mess").value = saved.mess ??= "relay";
+  $("keys").style.setProperty("--cols", { first: 4, all: 4, turn: 4, solve: 3 }[m] || 7);
+  $("keys").innerHTML = byPattern(m) ? ORDER.map(p => `<button class="pick" data-v="${p}">${outlineOf(spots(p)[0])}${tied(cap(p))}</button>`).join("") + (m === "all" ? `<button class="all main" data-done>Done</button>` : "")
+    : m === "solve" ? `<button data-v="1">Solved it</button><button data-v="0">Missed it</button><button data-v="">Bad scramble</button>` : (m === "letter" ? FAMILIES : m === "turn" ? TURNS : NAMES).map(n => `<button data-v="${n}">${m === "turn" ? spoken(n) : n}</button>`).join("");
+  reset();
+}
+function reset() {
+  clearTimeout(timer); clearInterval(tick); phase = "idle"; now = null; typed = ""; last = []; again = []; chosen = []; mark(); $("keys").hidden = step() === "solve"; tally();
+  const none = saved.set === "mix" && !focus().length;
+  $("stage").disabled = none; told("");
+  stage(none ? "<span>No mix-ups yet</span>" : `<span><strong>Start</strong><br><span class="kb">Space</span></span>`);
+}
+function tally() {
+  const list = saved.set === "step" ? inPlay() : focus(), k = list.filter(known).length, all = saved.set === "step" ? drill().length : list.length;
+  $("known").querySelector("b").style.width = (all ? k / all * 100 : 0) + "%";
+  $("known").querySelector("span").textContent = !list.length ? "" : `${k} of ${list.length} known` + (all > list.length ? ` · ${all - list.length} more to come` : "");
+  const r = lately(), good = r.filter(x => x[0]).map(x => x[1]);
+  $("recent").textContent = r.length ? `Last ${r.length}: ${Math.round(good.length / r.length * 100)}% right${good.length ? `, ${sec(median(good))} typical` : ""}` : "";
+  $("clear").hidden = ![saved.cases, ...Object.values(saved.by)].some(b => Object.keys(b).length);
+}
+// In "A few at a time", the next group joins once the ones in play are known, with a look at it first
+function lesson() {
+  if (saved.set !== "step" || !ready()) return false;
+  const m = step(), p = plan(), n = opened(), order = Object.keys(STEPS), next = order[order.indexOf(m) + 1];
+  if (n >= p.length) {
+    if (saved.done[m]) return false;
+    saved.done[m] = 1; save(); phase = "done"; mark(); $("keys").hidden = true;
+    stage(`<div class="lesson"><h2>${STEPS[m][0]}: ready to move on</h2></div>`); told(next ? `<p>Next step: ${STEPS[next][0]}</p>` : ""); return true;
+  }
+  saved.open[m] = n + 1; save(); tally(); phase = "lesson"; mark();
+  if (byPattern(m)) stage(`<div class="lesson"><h2>New: cases with ${n === 1 ? "two" : "three"} patterns</h2></div>`);
+  else {
+    const cs = drill().filter(c => c.key === p[n][0]);
+    stage(`<div class="lesson"><h2>New: ${tied(title(p[n][0]))}</h2>${m === "turn" ? cs.map(c => `<div class="tie"><span>${cube(c.s)}</span><b>${c.name}</b><p>${rights(c).map(spoken).join(" or ")}</p></div>`).join("") : ties(cs)}</div>`);
+  }
+  told(`<p>Tap to go on</p>`); return true;
+}
 function next() {
-  clearTimeout(timer); mark(); typed = ""; now = pick(); turnK = Math.floor(Math.random() * 4); phase = "look";
-  stage(cube(now.s, { full: true, k: turnK })); $("told").innerHTML = `<p>Tap the cube when you know it<span class="kb">, or press Space</span></p>`;
+  clearTimeout(timer); if (lesson()) return;
+  mark(); typed = ""; chosen = []; now = pick(); turnK = Math.floor(Math.random() * 4);
+  if (step() === "solve") {
+    phase = "scramble"; $("keys").hidden = true; stage(`<span class="moves">${(saved.mess === "relay" ? relay : scrambleFor)(now).join(" ")}</span>`);
+    return told(`<p>${saved.mess === "relay" ? "Start with the yellow layer solved, on top." : "Start solved, yellow on top."} Scramble, then look away.</p><p>Tap${kb(" or press Space")} as you look back.</p>`);
+  }
+  phase = "look"; stage(cube(now.s, { full: true, k: turnK }));
+  told(`<p>${{ first: "Which pattern comes first?", all: "Which patterns are there? Tap twice for two sets.", turn: "Which turn sets up your alg?" }[step()] || "Which PLL?"}</p><p class="soft">Tap the cube to stop the clock${kb(", or press Space")}</p>`);
   t0 = performance.now();
   if (+$("look").value) timer = setTimeout(() => stage(cube(now.s, { full: true, blank: true })), +$("look").value);
 }
-function stop() { took = performance.now() - t0; clearTimeout(timer); phase = "answer"; stage(cube(now.s, { full: true, blank: true })); $("told").innerHTML = `<p class="r">${sec(took)}</p><p>Which one?</p>`; }
-function answer(n) {
-  if (phase === "idle" || phase === "result") return;
-  if (phase === "look") stop();
-  phase = "result"; const ok = n === now.name;
+const kb = t => `<span class="kb">${t}</span>`;
+function stop() {
+  took = performance.now() - t0; clearTimeout(timer); phase = "answer";
+  if (step() !== "solve") { stage(cube(now.s, { full: true, blank: true })); return told(`<p class="r">${sec(took)}</p>`); }
+  clearInterval(tick); $("keys").hidden = false; stage(cube(now.s, { full: true, k: turnK, marks: now.pats }));
+  told(`<p class="r">${now.name} in ${sec(took)}</p><p class="alg">${algText(now)}</p>`);
+}
+function solving() { phase = "solving"; t0 = performance.now(); told(`<p>Tap${kb(" or press any key")} when it's solved</p>`); const show = () => stage(`<strong class="moves">${((performance.now() - t0) / 1000).toFixed(1)}</strong>`); show(); tick = setInterval(show, 100); }
+function note(ok, twin) {
+  const b = book(), m = mixups();
   if (took < 30000 || !ok) { // a half-minute pause isn't recognition
-    const r = saved.cases[now.id] ??= { t: [], miss: 0, n: 0 };
+    const r = b[now.id] ??= { t: [], miss: 0, n: 0 };
     r.n++; r.miss = r.miss * .6 + (ok ? 0 : .4); if (ok) r.t = [...r.t, Math.round(took)].slice(-5);
-    saved.recent = [...saved.recent, [ok ? 1 : 0, Math.round(took)]].slice(-20); save();
+    const l = lately(); l.push([ok ? 1 : 0, Math.round(took)]); l.splice(0, l.length - 20);
   }
-  stage(cube(now.s, { full: true, k: turnK, marks: now.pats }));
-  $("keys").querySelector(`[data-n=${now.name}]`).className = "right"; if (!ok) $("keys").querySelector(`[data-n=${n}]`).className = "wrong";
-  const solo = groupOf(now.key).every(c => c.name === now.name);
-  $("told").innerHTML = `<p class="r ${ok ? "good" : "bad"}">${ok ? `${now.name} in ${sec(took)}` : `${now.name}, not ${n}`}</p><p><b>${title(now.key)}.</b> ${solo ? `Always ${now.name}` : tell(now)}.</p><p class="alg">${algText(now)}</p>`;
-  recent(); if (ok) timer = setTimeout(next, 1600);
+  // Mix-ups are kept as pairs. Getting either case right wears a pair down until it drops off
+  if (twin) { const k = [now.id, twin.id].sort().join("~"); m[k] = Math.min(4, (m[k] || 0) + 1); }
+  if (ok) for (const k in m) if (k.split("~").includes(now.id) && (m[k] *= .75) < .4) delete m[k];
+  if (!ok) again = twin ? [...(Math.random() < .5 ? [twin, now] : [now, twin]), Math.random() < .5 ? twin : now] : [now];
+  save(); tally();
 }
-function recent() {
-  const r = saved.recent, good = r.filter(x => x[0]).map(x => x[1]);
-  $("recent").textContent = r.length ? `Last ${r.length}: ${Math.round(good.length / r.length * 100)}% right${good.length ? `, ${sec(median(good))} typical` : ""}` : "";
-  $("clear").hidden = !r.length;
+const say = v => step() === "turn" ? spoken(v) : step() === "all" ? title(v) : byPattern(step()) ? cap(v) : v;
+function answer(v) {
+  if (phase !== "look" && phase !== "answer") return;
+  const m = step();
+  if (m === "solve") { if (v) note(v === "1"); return next(); } // a bad scramble doesn't count
+  if (phase === "look") stop();
+  phase = "result"; const right = rights(now), ok = right.includes(v);
+  // The look-alike: the case most like this one that your answer would have been right for
+  const spare = m === "turn" && !ok && turnsNow(now).includes(v); // it works, but no turn was needed
+  const twin = ok || spare ? null : drill().filter(c => c !== now && rights(c).includes(v) && !rights(c).some(r => right.includes(r))).sort((a, b) => alike(now, b) - alike(now, a))[0];
+  note(ok, twin); mark();
+  if (m === "all") { const got = v.split(" + "); kinds(now).forEach(p => keyOf(p).classList.add("right")); got.filter(p => p && !now.key.split(" + ").includes(p)).forEach(p => keyOf(p).classList.add("wrong")); }
+  else { right.forEach(r => keyOf(r).classList.add("right")); if (!ok) keyOf(v).classList.add("wrong"); }
+  const here = byPattern(m) ? say(m === "all" ? now.key : right[0]) : m === "turn" ? right.map(spoken).join(" or ") : m === "letter" ? now.name[0] : now.name;
+  if (twin) { // side by side, like b and d
+    const about = c => { const why = groupOf(c.key).every(d => d.name === c.name) ? title(c.key) : tell(c); return byPattern(m) ? title(c.key) : m === "turn" ? `${c.name}. ${why}` : why; };
+    const head = c => m === "turn" ? rights(c).map(spoken).join(" or ") : byPattern(m) ? (m === "all" ? "" : cap(rights(c)[0])) : c.name;
+    stage(`<div class="pair">${[now, twin].map((c, i) => `<div>${i ? "Your answer" : "This one"}${cube(c.s, { marks: c.pats })}<b>${tied(head(c))}</b><p>${tied(about(c))}</p></div>`).join("")}</div>`);
+  } else stage(cube(now.s, { full: true, k: turnK, marks: now.pats }));
+  const early = m === "first" && !ok && kinds(now).includes(v);
+  told(`<p class="r ${ok ? "good" : "bad"}">${tied(ok ? `${here} in ${sec(took)}` : m === "all" ? here : `${here}, not ${say(v)}`)}</p>` +
+    (early ? `<p>${tied(cap(v))} is there too, but look for ${tied(right[0])} first</p>` : byPattern(m) ? (m === "first" && ok ? `<p>${title(now.key)}</p>` : "")
+    : `${spare ? `<p>${spoken(v)} works too, but you don't need it</p>` : twin ? "" : `<p><b>${tied(title(now.key))}.</b> ${groupOf(now.key).every(c => c.name === now.name) ? `Always ${now.name}` : tied(tell(now))}.</p>`}<p class="alg">${algText(now)}</p>`));
+  if (ok) timer = setTimeout(next, 1600);
 }
-const press = () => phase === "look" ? stop() : phase === "answer" ? 0 : next();
-$("stage").onclick = press;
-$("keys").onclick = e => { const n = e.target.dataset.n; if (n) phase === "result" || phase === "idle" ? next() : answer(n); };
-$("set").onchange = $("look").onchange = () => { saved.set = $("set").value; saved.look = $("look").value; save(); reset(); };
+function toggle(p) { // "All patterns" collects taps: once, twice for two sets, then off
+  if (phase !== "look" && phase !== "answer") return;
+  const n = chosen.filter(q => q === p).length, to = (n + 1) % (doubles.has(p) ? 3 : 2), b = keyOf(p);
+  chosen = [...chosen.filter(q => q !== p), ...Array(to).fill(p)];
+  b.classList.toggle("on", to > 0); b.querySelector("em")?.remove(); if (to === 2) b.insertAdjacentHTML("beforeend", "<em>×2</em>");
+}
+const finish = () => { if (chosen.length) answer(chosen.sort((a, b) => ORDER.indexOf(a) - ORDER.indexOf(b)).join(" + ")); };
+function press() {
+  if ($("stage").disabled) return;
+  if (phase === "look") return stop();
+  if (phase === "answer") return step() === "all" ? finish() : 0;
+  if (phase === "scramble") return solving();
+  if (phase === "solving") return performance.now() - t0 > 400 ? stop() : 0;
+  if (phase === "done") { const order = Object.keys(STEPS), n = order[order.indexOf(step()) + 1]; if (n) saved.step = n; save(); return setUp(); }
+  next();
+}
+let downAt = 0; // stop a solve the moment the finger lands, and ignore the click that follows
+$("stage").onpointerdown = () => { if (phase === "solving") { press(); if (phase !== "solving") downAt = performance.now(); } };
+$("stage").onclick = () => { if (performance.now() - downAt > 500) press(); };
+$("keys").onclick = e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (phase === "result" || phase === "idle" || phase === "lesson") return press();
+  "done" in b.dataset ? finish() : step() === "all" ? toggle(b.dataset.v) : answer(b.dataset.v);
+};
+$("steps").onclick = e => { const b = e.target.closest("[data-step]"); if (b) { saved.step = b.dataset.step; save(); setUp(); } };
+$("set").onchange = $("look").onchange = $("mess").onchange = () => { saved.mess = $("mess").value; saved.set = $("set").value; saved.look = $("look").value; save(); reset(); };
 let sure = 0;
-$("clear").onclick = () => { if (!sure) { sure = setTimeout(() => { sure = 0; $("clear").textContent = "Clear my times"; }, 4000); $("clear").textContent = "Really clear them?"; return; } clearTimeout(sure); sure = 0; $("clear").textContent = "Clear my times"; saved.cases = {}; saved.recent = []; save(); recent(); reset(); };
+$("clear").onclick = () => { if (!sure) { sure = setTimeout(() => { sure = 0; $("clear").textContent = "Clear my times"; }, 4000); $("clear").textContent = "Really clear them?"; return; } clearTimeout(sure); sure = 0; $("clear").textContent = "Clear my times"; Object.assign(saved, { cases: {}, recent: [], by: {}, lately: {}, open: {}, done: {}, mix: {} }); save(); setUp(); };
 addEventListener("keydown", e => {
-  if ($("train").hidden || e.ctrlKey || e.metaKey || e.altKey || e.target.tagName === "SELECT") return;
-  if (e.key === " " || e.key === "Enter") { if (e.target.closest("nav,#clear")) return; e.preventDefault(); if (!e.repeat) press(); return; }
-  if (!/^[a-z]$/i.test(e.key) || e.repeat || (phase !== "look" && phase !== "answer")) return;
+  if ($("train").hidden || e.ctrlKey || e.metaKey || e.altKey || document.querySelector("dialog[open]") || e.target.tagName === "SELECT") return;
+  if (phase === "solving") { e.preventDefault(); if (!e.repeat) press(); return; }
+  if (e.key === " " || e.key === "Enter") { if (e.target.closest("nav,#foot,#steps") || (step() === "solve" && e.target.closest("#keys"))) return; e.preventDefault(); if (!e.repeat) press(); return; }
+  if (e.repeat || (phase !== "look" && phase !== "answer")) return;
+  const m = step(), k = e.key.toLowerCase();
+  if (byPattern(m) || m === "turn") { const b = /^[1-8]$/.test(k) && $("keys").querySelectorAll("[data-v]")[k - 1]; if (b) m === "all" ? toggle(b.dataset.v) : answer(b.dataset.v); return; }
+  if (m === "solve" || !/^[a-z]$/.test(k)) return;
   if (phase === "look") stop(); // the first letter stops the clock
-  const k = e.key.toLowerCase(), two = cap(typed + k), hit = typed && NAMES.includes(two) ? two : NAMES.includes(k.toUpperCase()) ? k.toUpperCase() : null;
-  if (hit) answer(hit); else { typed = NAMES.some(n => n[0] === k.toUpperCase()) ? k : ""; if (typed) $("told").innerHTML = `<p class="r">${sec(took)}</p><p>${typed.toUpperCase()}…</p>`; }
+  if (m === "letter") { if (FAMILIES.includes(k.toUpperCase())) answer(k.toUpperCase()); return; }
+  const two = cap(typed + k), hit = typed && NAMES.includes(two) ? two : NAMES.includes(k.toUpperCase()) ? k.toUpperCase() : null;
+  if (hit) answer(hit); else { typed = NAMES.some(n => n[0] === k.toUpperCase()) ? k : ""; if (typed) told(`<p class="r">${sec(took)}</p><p>${typed.toUpperCase()}…</p>`); }
 });
-document.addEventListener("visibilitychange", () => { if (document.hidden && phase !== "idle") reset(); });
+document.addEventListener("visibilitychange", () => { if (document.hidden && ["look", "answer", "solving"].includes(phase)) reset(); });
+
+// ---------- My algs: each one is tried on a virtual cube before it is kept ----------
+function problem(name, alg) {
+  const odd = plain(alg).split(" ").find(unread); if (odd) return `Can't read “${odd}”`;
+  const works = n => CASES.filter(c => c.name === n).some(c => turnsFor(c, alg).length);
+  if (works(name)) return ""; const other = NAMES.find(works);
+  return other ? `This solves ${other}, not ${name}` : `This doesn't solve ${name}`;
+}
+const pictured = name => CASES.find(c => c.name === name && turnsNow(c).includes("")); // as you hold it to start the algorithm
+$("mine").onclick = () => {
+  $("algs").innerHTML = `<div class="bar"><h2>My algs</h2><button data-x>Close</button></div><p class="key">Hold the cube as shown. Yellow is on top.</p>` + NAMES.map(n => `<div class="edit" data-n="${n}"><figure>${cube(pictured(n).s)}${n}</figure><div><textarea rows="2" aria-label="${n}" autocomplete="off" autocapitalize="off" spellcheck="false">${algOf(n)}</textarea><p></p></div></div>`).join("");
+  $("algs").querySelectorAll(".edit").forEach(original); $("algs").showModal(); $("algs").scrollTop = 0;
+};
+function original(row) { row.querySelector("p").innerHTML = saved.algs[row.dataset.n] ? "<button data-back>Use the original</button>" : ""; }
+$("algs").onchange = e => {
+  const row = e.target.closest(".edit"), n = row.dataset.n, alg = e.target.value.trim().replace(/\s+/g, " "), wrong = alg && problem(n, alg);
+  e.target.setAttribute("aria-invalid", !!wrong); if (wrong) return row.querySelector("p").textContent = wrong;
+  if (!alg || alg === ALGS[n]) delete saved.algs[n]; else saved.algs[n] = alg;
+  save(); e.target.value = algOf(n); original(row); row.querySelector("figure").innerHTML = cube(pictured(n).s) + n;
+};
+$("algs").onclick = e => {
+  if (e.target === $("algs") || e.target.closest("[data-x]")) return $("algs").close();
+  if (e.target.closest("[data-back]")) { const i = e.target.closest(".edit").querySelector("textarea"); i.value = ""; i.dispatchEvent(new Event("change", { bubbles: true })); }
+};
+$("algs").onkeydown = e => { if (e.key === "Enter" && e.target.tagName === "TEXTAREA") { e.preventDefault(); e.target.blur(); } };
+$("algs").onclose = () => reset();
 
 function show() {
   const train = location.hash === "#train"; $("train").hidden = !train; $("chart").hidden = train;
@@ -472,7 +709,7 @@ function show() {
   scrollTo(0, 0);
 }
 addEventListener("hashchange", show);
-reset(); recent(); show();
+setUp(); show();
 }
 
 </script>
