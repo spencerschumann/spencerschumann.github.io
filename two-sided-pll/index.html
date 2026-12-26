@@ -85,13 +85,13 @@ dialog .bar{flex-wrap:nowrap;align-items:flex-start}dialog .bar button{flex:none
 #keys{display:grid;grid-template-columns:repeat(var(--cols,7),minmax(0,1fr));gap:6px;width:100%;max-width:640px}
 #keys button{padding:0;font-weight:600;min-height:48px;position:relative}
 #keys .pick{display:grid;justify-items:center;align-content:center;gap:4px;padding:7px 2px;font-size:14px;line-height:1.15}#keys .pick svg{width:64px}
-#keys .pick em{position:absolute;right:6px;top:3px;font-style:normal;font-size:13px;font-weight:800}#keys .all{grid-column:1/-1}
+#keys .pick em{position:absolute;right:6px;top:3px;font-style:normal;font-size:13px;font-weight:800}
 #keys button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 #keys button.right{background:var(--ok);color:var(--bg);border-color:var(--ok)}#keys button.wrong{background:var(--no);color:var(--bg);border-color:var(--no)}
 #steps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;width:100%;max-width:640px}
 #steps button{border:0;background:var(--card);padding:6px 2px;font-size:14px;line-height:1.15;font-weight:600;display:grid;gap:2px;align-content:start;justify-items:center}#steps b{font-weight:800;font-size:16px}
 #steps button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-#known{display:grid;gap:4px;width:100%;max-width:640px;font-size:14px;color:var(--soft);text-align:center}#known i{height:6px;border-radius:3px;background:var(--card);overflow:hidden}#known b{display:block;height:100%;background:var(--ok)}
+#known{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;align-items:center;width:100%;max-width:640px;font-size:14px;color:var(--soft);text-align:center}#pause{grid-area:1/2/3/3;width:92px;padding:0;font-size:16px;font-weight:600;color:var(--ink)}#pause.off{visibility:hidden}#known i{align-self:end;height:6px;border-radius:3px;background:var(--card);overflow:hidden}#known b{display:block;height:100%;background:var(--ok)}
 #stage .pair{display:grid;grid-template-columns:1fr 1fr;gap:4px 20px;width:100%;text-align:center;font-weight:600}#stage .pair p{margin:2px 0 0;font-weight:400;font-size:14px;line-height:1.3}#stage .pair b{display:block;font-size:20px;font-weight:800;margin-top:6px}#stage .pair .cube{width:min(200px,100%);margin:auto}
 #stage .moves{font-size:clamp(22px,5.6vw,30px);font-weight:600;line-height:1.5;word-spacing:.18em;max-width:17em;text-wrap:balance}
 #stage .lesson{width:100%;max-width:460px;text-align:left}.lesson h2{margin:0 0 8px;font-size:20px;line-height:1.2;font-weight:800;text-align:center}
@@ -99,7 +99,10 @@ dialog .bar{flex-wrap:nowrap;align-items:flex-start}dialog .bar button{flex:none
 .edit{display:grid;grid-template-columns:84px minmax(0,1fr);gap:2px 16px;align-items:center;padding:12px 0;border-top:1px solid var(--rule)}.edit figure{margin:0;text-align:center;font-weight:800}
 .edit textarea{display:block;resize:none;field-sizing:content;line-height:1.35;font:inherit;color:inherit;width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:9px 12px}.edit textarea[aria-invalid=true]{border-color:var(--no)}.edit p{margin:4px 0 0;font-size:14px;color:var(--no)}.edit p:empty{display:none}.edit p button,#foot button{border:0;background:none;text-decoration:underline;padding:0 6px}
 #foot{color:var(--soft);display:flex;gap:16px;align-items:center;flex-wrap:wrap;justify-content:center}
-@media(max-width:560px){#steps button,#keys .pick{font-size:12px}#steps{gap:4px}#told{min-height:66px;line-height:1.35}.case{grid-template-columns:104px minmax(0,1fr)}.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}.opts select{width:100%;padding:0 8px}#stage{min-height:204px;padding:8px}#stage .cube{width:min(212px,56vw)}#keys button{min-height:44px}#keys .pick{padding:4px 2px;gap:2px}#keys .pick svg{width:54px}#train{gap:8px}h1{font-size:23px}nav a{padding:9px 13px}}
+@media(max-width:560px){#steps button,#keys .pick{font-size:12px}#steps{gap:4px}#told{min-height:66px;line-height:1.35}.case{grid-template-columns:104px minmax(0,1fr)}.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}.opts select{width:100%;padding:0 8px}#stage{min-height:204px;padding:8px}#stage .cube{width:min(212px,56vw)}#keys button{min-height:44px;font-size:19px}#keys .pick{padding:4px 2px;gap:4px;font-size:13px}#keys .pick svg{width:min(70px,94%)}
+#train{min-height:calc(100svh - 72px);grid-template-rows:repeat(5,auto) minmax(auto,1fr) auto;padding-bottom:10px}#foot{grid-row:7}
+#keys{grid-row:6;grid-auto-rows:minmax(44px,1fr);max-height:270px;gap:5px}#keys[data-step=turn]{grid-template-columns:1fr 1fr;max-height:190px}#keys[data-step=solve]{max-height:80px}#keys[data-step=solve] button{font-size:16px}#train{gap:8px}h1{font-size:23px}nav a{padding:9px 13px}}
+@media(max-width:560px) and (max-height:720px){#stage{min-height:150px}#stage>.cube{width:min(176px,50vw)}#told{min-height:52px}#train{gap:6px}header{padding-block:10px 6px}#train{min-height:calc(100svh - 60px)}}
 @media(hover:none){.kb{display:none}}
 
 #sheet,#online{display:none}
@@ -138,7 +141,7 @@ dialog .bar{flex-wrap:nowrap;align-items:flex-start}dialog .bar button{flex:none
 <section id="train" hidden>
 <div id="steps" role="group" aria-label="Steps"></div>
 <div class="opts"><select id="set" aria-label="What to practice"></select><select id="look" aria-label="How long the cube shows"><option value="0">No time limit</option><option value="3000">3 second look</option><option value="1500">1.5 second look</option><option value="700">0.7 second look</option></select><select id="mess" aria-label="Scrambles"><option value="relay">Short scrambles</option><option value="full">Bottom stays solved</option></select></div>
-<div id="known"><i><b></b></i><span></span></div>
+<div id="known"><i><b></b></i><span></span><button id="pause" class="off">Pause</button></div>
 <button id="stage"></button><div id="told" aria-live="polite"></div><div id="keys"></div>
 <div id="foot"><span id="recent"></span><button id="mine">My algs</button><button id="clear">Clear my times</button></div></section>
 </main>
@@ -498,8 +501,14 @@ $("group").onclick = e => {
 
 // ---------- Trainer ----------
 const FAMILIES = [..."AEFGHJNRTUVYZ"], NAMES = Object.keys(ALGS).sort((a, b) => FAMILIES.indexOf(a[0]) - FAMILIES.indexOf(b[0]) || (a < b ? -1 : 1));
+// Buttons for the full names: look-alikes sit one above the other, and the PLLs with a single form share the last row
+const GRID = "Aa Ga Gb Ja Na Ra Ua Ab Gc Gd Jb Nb Rb Ub E F H T V Y Z".split(" ");
+// Letters by what moves: only edges or only corners, then two neighboring corners swap, then two diagonal corners swap
+const LETTERS = [..."UHZAEFGJRTNVY"];
+// Patterns in columns: three stickers, then a pair with a gap, then the other two
+const PICKS = ["3-bar", "headlights", "2-bar", "thick bookend", "near-bookends", "bookends", "alternating 3", "bent headlights"];
 const doubles = new Set(CASES.filter(c => c.name !== "Solved").flatMap(c => inOrder(c.key).filter((p, i, a) => a.indexOf(p) !== i))); // patterns that can show up twice
-let phase = "idle", now = null, turnK = 0, t0 = 0, took = 0, typed = "", timer = 0, last = [], again = [], chosen = [], tick = 0;
+let phase = "idle", now = null, turnK = 0, t0 = 0, took = 0, typed = "", timer = 0, last = [], again = [], chosen = [], tick = 0, held = null, owed = false;
 const step = () => saved.step, book = () => step() === "name" ? saved.cases : saved.by[step()] ??= {}, lately = () => step() === "name" ? saved.recent : saved.lately[step()] ??= [], mixups = () => saved.mix[step()] ??= {};
 const goal = () => STEPS[step()][1], drill = () => drillFor(step(), CASES), rights = c => rightFor(step(), c, algOf(c.name)), byId = id => CASES.find(c => c.id === id);
 const known = c => { const r = book()[c.id]; return !!r && r.t.length > 1 && r.miss < .2 && median(r.t) <= goal(); };
@@ -517,11 +526,12 @@ function focus() {
   return s === "all" ? d : d.filter(c => s[0] === "g" ? c.key === s.slice(2) : c.pats.some(p => p.name === s.slice(2)));
 }
 function draw(list) { let r = Math.random() * list.reduce((a, c) => a + score(c) ** 1.5, 0); return list.find(c => (r -= score(c) ** 1.5) <= 0) || list[0]; }
+const enter = p => { phase = p; $("pause").textContent = p === "paused" ? "Resume" : "Pause"; $("pause").classList.toggle("off", !["look", "answer", "solving", "result", "paused"].includes(p)); };
 const without = (list, ids) => { const f = list.filter(c => !ids.includes(c.id)); return f.length ? f : list; };
 function pick() {
   const mine = focus(), others = saved.set === "mix" || saved.set === "step" ? [] : company(step(), mine, CASES, c => rights(c).join()), prev = now;
-  let c;
-  if (again.length && again[0].id !== prev?.id && Math.random() < .75) c = again.shift(); // a mix-up comes back soon, next to what it was mixed up with
+  let c; owed = false;
+  if (again.length && again[0].id !== prev?.id && Math.random() < .75) { c = again.shift(); owed = true; } // a mix-up comes back soon, next to what it was mixed up with
   else {
     const list = others.length && (Math.random() < .5 || (mine.length === 1 && prev === mine[0])) ? others : mine;
     const twins = prev && list.filter(d => d.key === prev.key && d !== prev && rights(d).join() !== rights(prev).join());
@@ -539,13 +549,13 @@ function setUp() { // everything that depends on the step
   $("set").innerHTML = `<option value="step">A few at a time</option><option value="all">All cases</option><option value="mix">My mix-ups</option><option value="slow">My 12 slowest</option><optgroup label="One pattern">${ORDER.map(p => `<option value="f:${p}">${cap(p)}</option>`).join("")}</optgroup><optgroup label="One group">${ordered.map(k => `<option value="g:${k}">${title(k)}</option>`).join("")}</optgroup>`;
   if (![...$("set").options].some(o => o.value === saved.set)) saved.set = "step";
   $("set").value = saved.set; $("look").value = saved.look; $("look").hidden = m === "solve"; $("mess").hidden = m !== "solve"; $("mess").value = saved.mess ??= "relay";
-  $("keys").style.setProperty("--cols", { first: 4, all: 4, turn: 4, solve: 3 }[m] || 7);
-  $("keys").innerHTML = byPattern(m) ? ORDER.map(p => `<button class="pick" data-v="${p}">${outlineOf(spots(p)[0])}${tied(cap(p))}</button>`).join("") + (m === "all" ? `<button class="all main" data-done>Done</button>` : "")
-    : m === "solve" ? `<button data-v="1">Solved it</button><button data-v="0">Missed it</button><button data-v="">Bad scramble</button>` : (m === "letter" ? FAMILIES : m === "turn" ? TURNS : NAMES).map(n => `<button data-v="${n}">${m === "turn" ? spoken(n) : n}</button>`).join("");
+  $("keys").style.setProperty("--cols", { first: 3, all: 3, letter: 5, turn: 4, solve: 3 }[m] || 7); $("keys").dataset.step = m;
+  $("keys").innerHTML = byPattern(m) ? PICKS.map(p => `<button class="pick" data-v="${p}">${outlineOf(spots(p)[0])}${tied(cap(p))}</button>`).join("") + (m === "all" ? `<button class="main" data-done>Done</button>` : "")
+    : m === "solve" ? `<button data-v="1">Solved it</button><button data-v="0">Missed it</button><button data-v="">Bad scramble</button>` : (m === "letter" ? LETTERS : m === "turn" ? TURNS : GRID).map(n => `<button data-v="${n}">${m === "turn" ? spoken(n) : n}</button>`).join("");
   reset();
 }
 function reset() {
-  clearTimeout(timer); clearInterval(tick); phase = "idle"; now = null; typed = ""; last = []; again = []; chosen = []; mark(); $("keys").hidden = step() === "solve"; tally();
+  clearTimeout(timer); clearInterval(tick); enter("idle"); held = null; now = null; typed = ""; last = []; again = []; chosen = []; mark(); $("keys").hidden = step() === "solve"; tally();
   const none = saved.set === "mix" && !focus().length;
   $("stage").disabled = none; told("");
   stage(none ? "<span>No mix-ups yet</span>" : `<span><strong>Start</strong><br><span class="kb">Space</span></span>`);
@@ -564,10 +574,10 @@ function lesson() {
   const m = step(), p = plan(), n = opened(), order = Object.keys(STEPS), next = order[order.indexOf(m) + 1];
   if (n >= p.length) {
     if (saved.done[m]) return false;
-    saved.done[m] = 1; save(); phase = "done"; mark(); $("keys").hidden = true;
+    saved.done[m] = 1; save(); enter("done"); mark(); $("keys").hidden = true;
     stage(`<div class="lesson"><h2>${STEPS[m][0]}: ready to move on</h2></div>`); told(next ? `<p>Next step: ${STEPS[next][0]}</p>` : ""); return true;
   }
-  saved.open[m] = n + 1; save(); tally(); phase = "lesson"; mark();
+  saved.open[m] = n + 1; save(); tally(); enter("lesson"); mark();
   if (byPattern(m)) stage(`<div class="lesson"><h2>New: cases with ${n === 1 ? "two" : "three"} patterns</h2></div>`);
   else {
     const cs = drill().filter(c => c.key === p[n][0]);
@@ -579,22 +589,22 @@ function next() {
   clearTimeout(timer); if (lesson()) return;
   mark(); typed = ""; chosen = []; now = pick(); turnK = Math.floor(Math.random() * 4);
   if (step() === "solve") {
-    phase = "scramble"; $("keys").hidden = true; stage(`<span class="moves">${(saved.mess === "relay" ? relay : scrambleFor)(now).join(" ")}</span>`);
+    enter("scramble"); $("keys").hidden = true; stage(`<span class="moves">${(saved.mess === "relay" ? relay : scrambleFor)(now).join(" ")}</span>`);
     return told(`<p>${saved.mess === "relay" ? "Start with the yellow layer solved, on top." : "Start solved, yellow on top."} Scramble, then look away.</p><p>Tap${kb(" or press Space")} as you look back.</p>`);
   }
-  phase = "look"; stage(cube(now.s, { full: true, k: turnK }));
+  enter("look"); stage(cube(now.s, { full: true, k: turnK }));
   told(`<p>${{ first: "Which pattern comes first?", all: "Which patterns are there? Tap twice for two sets.", turn: "Which turn sets up your alg?" }[step()] || "Which PLL?"}</p><p class="soft">Tap the cube to stop the clock${kb(", or press Space")}</p>`);
   t0 = performance.now();
   if (+$("look").value) timer = setTimeout(() => stage(cube(now.s, { full: true, blank: true })), +$("look").value);
 }
 const kb = t => `<span class="kb">${t}</span>`;
 function stop() {
-  took = performance.now() - t0; clearTimeout(timer); phase = "answer";
+  took = performance.now() - t0; clearTimeout(timer); enter("answer");
   if (step() !== "solve") { stage(cube(now.s, { full: true, blank: true })); return told(`<p class="r">${sec(took)}</p>`); }
   clearInterval(tick); $("keys").hidden = false; stage(cube(now.s, { full: true, k: turnK, marks: now.pats }));
   told(`<p class="r">${now.name} in ${sec(took)}</p><p class="alg">${algText(now)}</p>`);
 }
-function solving() { phase = "solving"; t0 = performance.now(); told(`<p>Tap${kb(" or press any key")} when it's solved</p>`); const show = () => stage(`<strong class="moves">${((performance.now() - t0) / 1000).toFixed(1)}</strong>`); show(); tick = setInterval(show, 100); }
+function solving(from = 0) { enter("solving"); t0 = performance.now() - from; told(`<p>Tap${kb(" or press any key")} when it's solved</p>`); const show = () => stage(`<strong class="moves">${((performance.now() - t0) / 1000).toFixed(1)}</strong>`); show(); tick = setInterval(show, 100); }
 function note(ok, twin) {
   const b = book(), m = mixups();
   if (took < 30000 || !ok) { // a half-minute pause isn't recognition
@@ -614,10 +624,11 @@ function answer(v) {
   const m = step();
   if (m === "solve") { if (v) note(v === "1"); return next(); } // a bad scramble doesn't count
   if (phase === "look") stop();
-  phase = "result"; const right = rights(now), ok = right.includes(v);
+  enter("result"); const right = rights(now), ok = right.includes(v);
   // The look-alike: the case most like this one that your answer would have been right for
   const spare = m === "turn" && !ok && turnsNow(now).includes(v); // it works, but no turn was needed
   const twin = ok || spare ? null : drill().filter(c => c !== now && rights(c).includes(v) && !rights(c).some(r => right.includes(r))).sort((a, b) => alike(now, b) - alike(now, a))[0];
+  if (!ok) $("pause").classList.add("off"); // a miss already waits for you
   note(ok, twin); mark();
   if (m === "all") { const got = v.split(" + "); kinds(now).forEach(p => keyOf(p).classList.add("right")); got.filter(p => p && !now.key.split(" + ").includes(p)).forEach(p => keyOf(p).classList.add("wrong")); }
   else { right.forEach(r => keyOf(r).classList.add("right")); if (!ok) keyOf(v).classList.add("wrong"); }
@@ -640,7 +651,24 @@ function toggle(p) { // "All patterns" collects taps: once, twice for two sets, 
   b.classList.toggle("on", to > 0); b.querySelector("em")?.remove(); if (to === 2) b.insertAdjacentHTML("beforeend", "<em>×2</em>");
 }
 const finish = () => { if (chosen.length) answer(chosen.sort((a, b) => ORDER.indexOf(a) - ORDER.indexOf(b)).join(" + ")); };
+// Pausing hides the cube, so there is no extra time to study it, and the case you were looking at doesn't count.
+// After a right answer it holds the answer on screen instead of moving on
+function pause() {
+  if (!["look", "answer", "solving", "result"].includes(phase)) return;
+  held = { phase, stage: $("stage").innerHTML, told: $("told").innerHTML, spent: performance.now() - t0 };
+  clearTimeout(timer); clearInterval(tick); enter("paused");
+  if (held.phase !== "result") { stage("<span><strong>Paused</strong></span>"); told(""); }
+}
+function resume() {
+  const h = held; held = null;
+  if (h.phase === "answer") { enter("answer"); stage(h.stage); return told(h.told); }
+  if (h.phase === "solving") return solving(h.spent);
+  if (h.phase === "look" && owed) again.push(now); // still due after a miss
+  next();
+}
+$("pause").onclick = () => phase === "paused" ? resume() : pause();
 function press() {
+  if (phase === "paused") return resume();
   if ($("stage").disabled) return;
   if (phase === "look") return stop();
   if (phase === "answer") return step() === "all" ? finish() : 0;
@@ -653,7 +681,7 @@ let downAt = 0; // stop a solve the moment the finger lands, and ignore the clic
 $("stage").onpointerdown = () => { if (phase === "solving") { press(); if (phase !== "solving") downAt = performance.now(); } };
 $("stage").onclick = () => { if (performance.now() - downAt > 500) press(); };
 $("keys").onclick = e => {
-  const b = e.target.closest("button"); if (!b) return;
+  const b = e.target.closest("button"); if (!b || phase === "paused") return;
   if (phase === "result" || phase === "idle" || phase === "lesson") return press();
   "done" in b.dataset ? finish() : step() === "all" ? toggle(b.dataset.v) : answer(b.dataset.v);
 };
@@ -664,7 +692,8 @@ $("clear").onclick = () => { if (!sure) { sure = setTimeout(() => { sure = 0; $(
 addEventListener("keydown", e => {
   if ($("train").hidden || e.ctrlKey || e.metaKey || e.altKey || document.querySelector("dialog[open]") || e.target.tagName === "SELECT") return;
   if (phase === "solving") { e.preventDefault(); if (!e.repeat) press(); return; }
-  if (e.key === " " || e.key === "Enter") { if (e.target.closest("nav,#foot,#steps") || (step() === "solve" && e.target.closest("#keys"))) return; e.preventDefault(); if (!e.repeat) press(); return; }
+  if (e.key === " " || e.key === "Enter") { if (e.target.closest("nav,#foot,#steps,#pause") || (step() === "solve" && e.target.closest("#keys"))) return; e.preventDefault(); if (!e.repeat) press(); return; }
+  if (e.key.toLowerCase() === "p" && !e.repeat) return $("pause").click();
   if (e.repeat || (phase !== "look" && phase !== "answer")) return;
   const m = step(), k = e.key.toLowerCase();
   if (byPattern(m) || m === "turn") { const b = /^[1-8]$/.test(k) && $("keys").querySelectorAll("[data-v]")[k - 1]; if (b) m === "all" ? toggle(b.dataset.v) : answer(b.dataset.v); return; }
@@ -674,7 +703,7 @@ addEventListener("keydown", e => {
   const two = cap(typed + k), hit = typed && NAMES.includes(two) ? two : NAMES.includes(k.toUpperCase()) ? k.toUpperCase() : null;
   if (hit) answer(hit); else { typed = NAMES.some(n => n[0] === k.toUpperCase()) ? k : ""; if (typed) told(`<p class="r">${sec(took)}</p><p>${typed.toUpperCase()}…</p>`); }
 });
-document.addEventListener("visibilitychange", () => { if (document.hidden && ["look", "answer", "solving"].includes(phase)) reset(); });
+document.addEventListener("visibilitychange", () => { if (!document.hidden) return; if (phase === "solving") reset(); else if (phase !== "result" || !$("pause").classList.contains("off")) pause(); });
 
 // ---------- My algs: each one is tried on a virtual cube before it is kept ----------
 function problem(name, alg) {
